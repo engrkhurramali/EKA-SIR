@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="3d-glass">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#a8edea">
+<title>EKA Word Cloud </title>
+
+<!-- ============ GOOGLE FONTS ============ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@700&family=Caveat:wght@700&family=Dancing+Script:wght@700&family=Pacifico&family=Permanent+Marker&family=Lobster&family=Bangers&family=Orbitron:wght@700&family=Share+Tech+Mono&family=Audiowide&family=Press+Start+2P&family=Rubik+Mono+One&family=Righteous&family=Fredoka+One&family=Shadows+Into+Light&family=Indie+Flower&family=Kalam:wght@700&family=Architects+Daughter&family=Patrick+Hand&family=Sacramento&family=Satisfy&family=Great+Vibes&family=Parisienne&family=Tangerine:wght@700&family=Yellowtail&family=Rock+Salt&family=Amatic+SC:wght@700&family=Gochi+Hand&family=Handlee&family=Gloria+Hallelujah&family=Reenie+Beanie&family=Russo+One&family=Rajdhani:wght@700&family=Exo+2:wght@700&family=Michroma&family=Luckiest+Guy&family=Baloo+2:wght@700&family=Bubblegum+Sans&family=Chewy&family=Concert+One&family=Creepster&family=Frijole&family=Monoton&family=Rampart+One&family=Passion+One:wght@700&family=Bowlby+One&family=Black+Ops+One&family=Bungee&family=Alfa+Slab+One&family=Abril+Fatface&family=Playfair+Display:wght@900&family=Cinzel:wght@900&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+/* ============================================================
+   THEMES (Matched to EKA Master Ruler App Architecture)
+   ============================================================ */
+:root,[data-theme="3d-glass"]{
+  --bg:linear-gradient(135deg,#a8edea,#b5f0e0 50%,#88d8c0);
+  --glass:rgba(255,255,255,.36);
+  --bd:rgba(255,255,255,.7);
+  --sh:0 8px 32px rgba(0,70,60,.14);
+  --tx:#004d40;
+  --sub:#00695c;
+  --ac:#00897b;
+  --bad:#ff6b6b;
+  --ok:#00b894;
+  --card:rgba(255,255,255,.78);
+  --gold:#d97706;
+  --canvas-bg:radial-gradient(circle at 20% 25%, rgba(139,92,246,0.28), transparent 45%), radial-gradient(circle at 80% 75%, rgba(14,165,233,0.25), transparent 45%), linear-gradient(145deg, #0f0c29 0%, #24243e 60%, #1a1640 100%);
+}
+[data-theme="modern-2x2"]{
+  --bg:linear-gradient(135deg,#ffecd2,#fcb69f);
+  --glass:rgba(255,255,255,.62);
+  --bd:rgba(255,255,255,.9);
+  --sh:0 8px 32px rgba(180,83,9,.12);
+  --tx:#44403c;
+  --sub:#78716c;
+  --ac:#fb923c;
+  --bad:#ef4444;
+  --ok:#22c55e;
+  --card:rgba(255,255,255,.82);
+  --gold:#b45309;
+  --canvas-bg:radial-gradient(circle at 25% 20%, rgba(251,146,60,0.28), transparent 50%), radial-gradient(circle at 80% 80%, rgba(236,72,153,0.24), transparent 50%), linear-gradient(145deg, #1c1917 0%, #292524 60%, #1e1b4b 100%);
+}
+[data-theme="dark-neon"]{
+  --bg:linear-gradient(135deg,#0f172a,#1e293b);
+  --glass:rgba(30,41,59,.82);
+  --bd:rgba(148,163,184,.3);
+  --sh:0 8px 32px rgba(0,0,0,.35);
+  --tx:#f1f5f9;
+  --sub:#94a3b8;
+  --ac:#60a5fa;
+  --bad:#f43f5e;
+  --ok:#34d399;
+  --card:rgba(51,65,85,.95);
+  --gold:#fbbf24;
+  --canvas-bg:radial-gradient(circle at 20% 30%, rgba(96,165,250,0.22), transparent 45%), radial-gradient(circle at 80% 70%, rgba(52,211,153,0.18), transparent 45%), linear-gradient(145deg, #090d16 0%, #111827 60%, #0f172a 100%);
+}
+[data-theme="midnight-dark"]{
+  --bg:linear-gradient(135deg,#020617,#0f172a);
+  --glass:rgba(15,23,42,.9);
+  --bd:rgba(255,255,255,.16);
+  --sh:0 8px 32px rgba(0,0,0,.5);
+  --tx:#f1f5f9;
+  --sub:#94a3b8;
+  --ac:#38bdf8;
+  --bad:#ef4444;
+  --ok:#22c55e;
+  --card:rgba(30,41,59,.95);
+  --gold:#fbbf24;
+  --canvas-bg:radial-gradient(circle at 30% 25%, rgba(168,85,247,0.25), transparent 45%), radial-gradient(circle at 75% 75%, rgba(56,189,248,0.22), transparent 45%), linear-gradient(145deg, #020617 0%, #0f0c29 60%, #1e1b4b 100%);
+}
+
+:root{
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);background-size:100% 200%;animation:bgF 20s ease infinite;
+  color:var(--tx);height:100vh;height:100dvh;width:100vw;
+  display:flex;justify-content:center;align-items:center;
+  overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+@keyframes bgF{0%,100%{background-position:0 0}50%{background-position:0 100%}}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ============ APP SHELL (Mobile-First, Responsive Desktop) ============ */
+.app{
+  width:100vw;max-width:520px;height:100%;
+  display:flex;flex-direction:column;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.18);
+  border:1px solid var(--bd);position:relative;overflow:hidden;
+}
+@media (min-width:768px){
+  .app{max-width:960px;max-height:92dvh}
+}
+
+header{
+  padding:8px 12px;flex-shrink:0;border-bottom:1px solid var(--bd);
+  background:linear-gradient(rgba(255,255,255,.22),transparent);
+}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:1.05rem;font-weight:800;text-align:center;flex:1;letter-spacing:.02em}
+.ib{
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:rgba(255,255,255,.32);border:1px solid var(--bd);
+  color:var(--tx);font-size:1rem;flex-shrink:0;transition:transform .15s;
+}
+.ib:active{transform:scale(.92)}
+
+/* ============ SCREENS & NAVIGATION ============ */
+.wrap{flex:1;position:relative;overflow:hidden}
+.screen{
+  position:absolute;inset:0;padding:10px;
+  display:none;flex-direction:column;gap:8px;align-items:center;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  animation:sIn .28s ease;
+}
+.screen.active{display:flex}
+@keyframes sIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+nav{display:flex;flex-shrink:0;border-top:1px solid var(--bd);background:var(--glass)}
+nav button{
+  flex:1;padding:10px 4px;background:none;border:none;
+  color:var(--sub);font-weight:800;font-size:.82rem;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  transition:color .2s,transform .15s;
+}
+nav button.on{color:var(--ac);background:rgba(255,255,255,.16)}
+nav button:active{transform:scale(.95)}
+
+/* ============ CARDS, INPUTS & BUTTONS ============ */
+.card{
+  background:var(--glass);border:1px solid var(--bd);border-radius:18px;
+  padding:12px;box-shadow:var(--sh);
+  display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;
+}
+.inp, .sel{
+  width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);
+  background:var(--card);color:var(--tx);font-size:15px;outline:none;font-weight:700;
+  user-select:text;-webkit-user-select:text;
+}
+.inp:focus, .sel:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,137,123,.18)}
+.btn{
+  min-height:44px;width:100%;padding:0 14px;font-size:.92rem;font-weight:800;
+  border-radius:13px;background:var(--card);color:var(--tx);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);border:1px solid var(--bd);
+  transition:transform .15s,filter .15s;white-space:nowrap;
+}
+.btn.sm{min-height:38px;padding:0 10px;font-size:.82rem;border-radius:11px}
+.btn.p{background:var(--ac);color:#fff;border:none}
+.btn.ok{background:var(--ok);color:#fff;border:none}
+.btn.bad{background:var(--bad);color:#fff;border:none}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none}
+.btn:active{transform:scale(.96);filter:brightness(.93)}
+.row{display:flex;gap:8px;width:100%}.row>*{flex:1}
+.lbl{font-size:10px;color:var(--sub);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.themes button{padding:8px 2px;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;font-size:.72rem}
+.themes button.on{background:var(--ac);color:#fff;border-color:transparent}
+
+/* ============ CLOUD STUDIO SCREEN ============ */
+#screen-cloud{padding:8px;gap:8px;overflow:hidden}
+
+/* Quick Add Bar on Cloud Screen */
+.quick-bar{display:flex;gap:6px;width:100%;flex-shrink:0}
+.quick-bar .inp{padding:9px 12px;font-size:15px;border-radius:12px}
+.quick-bar .btn{width:auto;min-height:40px;padding:0 14px;flex-shrink:0}
+
+/* Word Cloud Stage */
+#cloudWrap{
+  position:relative;width:100%;flex:1;min-height:240px;
+  background:var(--canvas-bg);
+  border:2px solid rgba(255,255,255,.22);border-radius:20px;overflow:hidden;
+  box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  touch-action:none;
+}
+#cloudWrap::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 80% 20%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(2px 2px at 40% 80%, rgba(255,255,255,0.35), transparent);
+  background-size:160px 160px;opacity:.65;pointer-events:none;z-index:0;
+  animation:twinkle 7s ease-in-out infinite alternate;
+}
+@keyframes twinkle{0%,100%{opacity:.4}50%{opacity:.85}}
+
+/* Topic Title (3D Chrome Extrusion) */
+.topic-marquee{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  padding:4px 16px 8px;z-index:5;pointer-events:none;max-width:96%;
+  white-space:nowrap;text-align:center;
+}
+.topic-marquee::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:120%;height:200%;
+  background:radial-gradient(ellipse at center,rgba(34,211,238,0.28) 0%,rgba(139,92,246,0.22) 40%,transparent 75%);
+  filter:blur(16px);z-index:-1;
+}
+#topicDisplay{
+  position:relative;display:inline-block;
+  font-family:'Bungee','Bowlby One',sans-serif;
+  font-size:clamp(22px,6.5vw,44px);
+  letter-spacing:2px;line-height:1;text-transform:uppercase;
+  color:transparent;
+  animation:titleFloat 4.5s ease-in-out infinite alternate;
+}
+#topicDisplay.swap{animation:titleSwap .45s var(--ease-spring),titleFloat 4.5s ease-in-out .45s infinite alternate}
+@keyframes titleFloat{from{translate:0 0}to{translate:0 -4px}}
+@keyframes titleSwap{from{opacity:0;scale:.82}}
+
+#topicDisplay::before{
+  content:attr(data-text);position:absolute;inset:0;z-index:0;color:#1e1b4b;
+  text-shadow:
+    1px 1px 0 #c026d3,2px 2px 0 #a724be,3px 3px 0 #8e23a9,
+    4px 4px 0 #752194,5px 5px 0 #5c1f7f,6px 6px 0 #431e6a,
+    7px 7px 0 #2a1c55,8px 8px 0 #1e1b4b,
+    10px 14px 16px rgba(0,0,0,.55),0 0 24px rgba(192,38,211,.55);
+}
+#topicDisplay::after{
+  content:attr(data-text);position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(110deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) 0 0 / 260% 100% no-repeat,
+    linear-gradient(180deg,#ffffff 0%,#d9fbff 22%,#22d3ee 46%,#6d28d9 50%,#ec4899 74%,#fbbf24 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 5px rgba(34,211,238,.5));
+  animation:titleGloss 4.5s ease-in-out infinite;
+}
+@keyframes titleGloss{from{background-position:160% 0,0 0}to{background-position:-60% 0,0 0}}
+
+/* Export Fallback for html2canvas */
+#cloudWrap.exporting #topicDisplay{
+  animation:none!important;transform:none!important;color:#fde68a;
+  text-shadow:
+    1px 1px 0 #c026d3,2px 2px 0 #a724be,3px 3px 0 #8e23a9,
+    4px 4px 0 #752194,5px 5px 0 #5c1f7f,6px 6px 0 #431e6a,
+    7px 7px 0 #2a1c55,8px 8px 0 #1e1b4b,6px 10px 12px rgba(0,0,0,.5);
+}
+#cloudWrap.exporting #topicDisplay::before,
+#cloudWrap.exporting #topicDisplay::after,
+#cloudWrap.exporting .word-toolbar,
+#cloudWrap.exporting .rotate-handle,
+#cloudWrap.exporting .burst,
+#cloudWrap.exporting .watermark{display:none!important}
+#cloudWrap.exporting .cloud-word{animation:none!important;filter:none!important;outline:none!important}
+
+/* ============ CLOUD WORDS & MOTION MODES ============ */
+.cloud-word{
+  position:absolute;cursor:grab;white-space:nowrap;padding:3px 8px;line-height:1.1;
+  max-width:92%;overflow:visible;z-index:2;user-select:none;-webkit-user-select:none;
+  transform-origin:center center;border-radius:6px;will-change:transform,filter;
+  transition:scale .35s var(--ease-spring),filter .25s ease;
+}
+#cloudWrap.fx-float .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordFloat var(--float-dur,7s) ease-in-out var(--float-delay,0s) infinite alternate;
+}
+#cloudWrap.fx-glow-wave .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordWave var(--wave-dur,3.2s) ease-in-out var(--wave-delay,0s) infinite,wordGlow var(--glow-dur,2.6s) ease-in-out var(--glow-delay,0s) infinite alternate;
+}
+#cloudWrap.fx-glow .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordGlow var(--glow-dur,2.6s) ease-in-out var(--glow-delay,0s) infinite alternate;
+}
+#cloudWrap.fx-wave .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordWave var(--wave-dur,3.2s) ease-in-out var(--wave-delay,0s) infinite;
+}
+#cloudWrap.fx-bounce .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordBounce var(--wave-dur,2.2s) ease-in-out var(--wave-delay,0s) infinite;
+}
+#cloudWrap.fx-pulse .cloud-word.live{
+  animation:wordPop .8s var(--ease-spring) var(--enter-delay,0s) backwards,wordPulse var(--glow-dur,2.4s) ease-in-out var(--glow-delay,0s) infinite alternate;
+}
+
+@keyframes wordPop{0%{opacity:0;scale:.15;filter:blur(8px) brightness(2)}60%{opacity:1;filter:blur(0) brightness(1.35)}100%{opacity:1;scale:1;filter:blur(0) brightness(1)}}
+@keyframes wordFloat{0%{translate:0 0}50%{translate:var(--fx,2px) var(--fy,3px)}100%{translate:calc(var(--fx,2px)*-.7) calc(var(--fy,3px)*-1)}}
+@keyframes wordWave{0%,100%{translate:0 0;rotate:0deg}25%{translate:2px -7px;rotate:2deg}50%{translate:0 0;rotate:0deg}75%{translate:-2px 7px;rotate:-2deg}}
+@keyframes wordGlow{0%{filter:brightness(.95) drop-shadow(0 0 3px var(--word-color,#fff))}100%{filter:brightness(1.3) drop-shadow(0 0 9px var(--word-color,#fff)) drop-shadow(0 0 18px var(--word-color,#fff))}}
+@keyframes wordBounce{0%,100%{translate:0 0}40%{translate:0 -10px}60%{translate:0 -3px}}
+@keyframes wordPulse{0%{scale:.96;filter:brightness(.95)}100%{scale:1.08;filter:brightness(1.22) drop-shadow(0 0 9px var(--word-color,#fff))}}
+
+.cloud-word.leaving{pointer-events:none;z-index:1;animation:wordOut .4s ease forwards!important}
+@keyframes wordOut{to{opacity:0;scale:.2;filter:blur(6px);translate:0 -16px}}
+
+.cloud-word.selected{
+  z-index:40;outline:2px dashed #fbbf24;outline-offset:4px;
+  filter:brightness(1.25) drop-shadow(0 0 12px rgba(251,191,36,.85));
+}
+.cloud-word.dragging{
+  cursor:grabbing;z-index:100;scale:1.08;
+  filter:drop-shadow(0 12px 16px rgba(0,0,0,.6)) brightness(1.15);
+  outline:2px solid #fbbf24;outline-offset:3px;animation-play-state:paused!important;
+}
+.cloud-word.rotating{outline:2px solid #22d3ee;outline-offset:3px;animation-play-state:paused!important}
+.cloud-word.moving{transition:left .85s var(--ease-io),top .85s var(--ease-io),scale .35s var(--ease-spring)}
+
+.rotate-handle{
+  position:absolute;top:-26px;left:50%;transform:translateX(-50%);
+  width:24px;height:24px;
+  background:radial-gradient(circle,#22d3ee 30%,#0891b2 100%);
+  border:2px solid #fff;border-radius:50%;cursor:grab;
+  opacity:0;scale:.4;transition:opacity .2s,scale .3s var(--ease-spring);
+  z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#fff;font-weight:900;
+}
+.cloud-word:hover .rotate-handle,
+.cloud-word.selected .rotate-handle,
+.cloud-word.rotating .rotate-handle{opacity:1;scale:1}
+.rotate-handle::before{content:'↻'}
+
+.burst{
+  position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;
+  border:2px solid var(--c,#fff);pointer-events:none;z-index:1;
+  animation:burst .75s ease-out forwards;
+}
+@keyframes burst{from{scale:1;opacity:.9}to{scale:9;opacity:0}}
+
+.empty-state{
+  position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);text-align:center;
+  color:rgba(255,255,255,.45);pointer-events:none;z-index:1;font-size:14px;font-weight:600;width:85%;
+  animation:breathe 3s ease-in-out infinite alternate;
+}
+@keyframes breathe{from{opacity:.4}to{opacity:.85}}
+.empty-state.hidden{display:none}
+
+.angle-indicator{
+  position:absolute;top:8px;right:8px;background:rgba(0,0,0,.75);color:#22d3ee;
+  padding:3px 9px;border-radius:10px;font-size:11px;font-weight:800;z-index:15;
+  pointer-events:none;opacity:0;transition:opacity .2s;
+}
+.angle-indicator.show{opacity:1}
+
+/* Mobile Floating Word Touch Toolbar (appears when a word is tapped) */
+.word-toolbar{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  display:none;align-items:center;gap:5px;
+  background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.28);
+  padding:5px 8px;border-radius:16px;z-index:60;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:blur(10px);
+}
+.word-toolbar.show{display:flex;animation:sIn .2s ease}
+.wt-btn{
+  min-width:34px;height:32px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.wt-btn:active{transform:scale(.9);background:rgba(255,255,255,.28)}
+.wt-btn.del{background:rgba(239,68,68,.85);border-color:transparent}
+
+/* Bottom Action Strip on Cloud Screen */
+.cloud-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;flex-shrink:0}
+
+/* ============ CONTROLS SCREEN ============ */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.mini{background:var(--glass);border:1px solid var(--bd);border-radius:14px;padding:8px 4px;text-align:center}
+.big{font-size:1.35rem;font-weight:900;line-height:1.1;color:var(--ac)}
+
+.chips-box{
+  display:flex;flex-wrap:wrap;gap:6px;width:100%;max-height:175px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);padding:5px 10px;border-radius:12px;
+  font-size:13px;font-weight:700;color:var(--tx);
+  border:1px solid var(--bd);
+}
+.chip .x{
+  background:var(--bad);color:#fff;border-radius:50%;width:18px;height:18px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;cursor:pointer;
+}
+
+/* ============ EXPORT & SHARE SCREEN ============ */
+.preview-box{
+  width:100%;border-radius:16px;overflow:hidden;border:2px solid var(--bd);
+  background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;
+  min-height:170px;max-height:260px;position:relative;
+}
+.preview-box img{max-width:100%;max-height:256px;object-fit:contain;display:block}
+.preview-placeholder{font-size:.82rem;color:var(--sub);font-weight:700;padding:24px;text-align:center}
+
+/* ============ MODAL & TOAST ============ */
+.modal{
+  position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;
+  justify-content:center;align-items:center;z-index:1000;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px;
+}
+.modal.on{display:flex}
+.mbox{
+  background:var(--card);padding:20px 18px;border-radius:24px;text-align:center;
+  width:100%;max-width:360px;border:1px solid var(--bd);
+  box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px;
+  animation:popU .28s var(--ease-spring);
+}
+@keyframes popU{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+
+.toast{
+  position:fixed;top:56px;left:50%;transform:translate(-50%,-16px);
+  background:rgba(15,23,42,.94);color:#fff;padding:9px 18px;border-radius:20px;
+  font-size:12.5px;font-weight:700;z-index:2000;opacity:0;pointer-events:none;
+  border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:opacity .25s,transform .3s var(--ease-spring);white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#fileInput{display:none}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="hrow">
+      <button class="ib" onclick="goBack()" aria-label="Back">⬅</button>
+      <h1 id="headerTitle">EKA Word Cloud</h1>
+      <button class="ib" id="muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- ==================== SCREEN 1: CLOUD CANVAS ==================== -->
+    <section id="screen-cloud" class="screen active">
+      <div class="quick-bar">
+        <input id="wordInput" class="inp" type="text" placeholder="Type word & tap Add..." autocomplete="off" maxlength="30">
+        <button id="addBtn" class="btn p" type="button">+ Add</button>
+      </div>
+
+      <div id="cloudWrap" class="fx-glow-wave">
+        <div class="topic-marquee">
+          <div id="topicDisplay" data-text="EKA-WORDS">EKA-WORDS</div>
+        </div>
+        <div class="empty-state" id="emptyState">✨ Type a word above or open Controls to customize ✨</div>
+        <div class="angle-indicator" id="angleIndicator">0°</div>
+
+        <!-- Touch Toolbar for Selected Word -->
+        <div class="word-toolbar" id="wordToolbar">
+          <button class="wt-btn" id="wtRotL" title="Rotate Left">↺</button>
+          <button class="wt-btn" id="wtRotR" title="Rotate Right">↻</button>
+          <button class="wt-btn" id="wtSmaller" title="Smaller">A−</button>
+          <button class="wt-btn" id="wtLarger" title="Larger">A+</button>
+          <button class="wt-btn" id="wtRestyle" title="New Style">🎨</button>
+          <button class="wt-btn del" id="wtDelete" title="Remove">🗑️</button>
+        </div>
+      </div>
+
+      <div class="cloud-actions">
+        <button class="btn sm" id="shuffleBtn">🔀 Shuffle</button>
+        <button class="btn sm" id="undoBtn">↶ Undo</button>
+        <button class="btn sm ok" id="quickShareBtn">📤 Share</button>
+        <button class="btn sm p" id="quickJpgBtn">💾 JPG</button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: CONTROLS & WORDS ==================== -->
+    <section id="screen-controls" class="screen">
+      <div class="card">
+        <div class="lbl" style="align-self:flex-start">📚 Cloud Topic Title</div>
+        <input id="topicInput" class="inp" type="text" value="EKA-WORDS" placeholder="Enter Topic Title..." maxlength="36">
+
+        <div class="lbl" style="align-self:flex-start">✨ Word Motion & Glow Effect</div>
+        <select id="fxSelect" class="sel">
+          <option value="fx-glow-wave" selected>✨ Glow + Wave</option>
+          <option value="fx-glow">💫 Glow Only</option>
+          <option value="fx-wave">🌊 Wave Only</option>
+          <option value="fx-bounce">⬆️ Bounce</option>
+          <option value="fx-pulse">💓 Pulse</option>
+          <option value="fx-float">🎈 Gentle Float</option>
+        </select>
+
+        <div class="lbl" style="align-self:flex-start">🎨 App Theme</div>
+        <div class="themes" id="themes"></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="mini"><div class="lbl">TOTAL</div><div class="big" id="statTotal">0</div></div>
+        <div class="mini"><div class="lbl">UNIQUE</div><div class="big" id="statUnique">0</div></div>
+        <div class="mini"><div class="lbl">EFFECT</div><div class="big" id="statFx" style="font-size:.95rem;padding-top:4px">GLOW</div></div>
+      </div>
+
+      <div class="card" style="flex:1;min-height:130px">
+        <div class="row" style="align-items:center">
+          <div class="lbl">🏷️ Active Words (Tap × to remove)</div>
+          <button class="btn sm bad" id="newBtn" style="width:auto;min-height:30px;padding:0 10px;font-size:.75rem">🧹 Clear All</button>
+        </div>
+        <div id="wordChips" class="chips-box"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: SAVE & SHARE ==================== -->
+    <section id="screen-export" class="screen">
+      <div class="card">
+        <div class="lbl">📸 Live JPG Snapshot Preview</div>
+        <div class="preview-box" id="previewBox">
+          <div class="preview-placeholder" id="previewPlaceholder">Tap "Refresh Preview" or Share/Save below</div>
+          <img id="previewImg" alt="Word Cloud Preview" style="display:none">
+        </div>
+        <button class="btn sm" id="refreshPreviewBtn">🔄 Refresh Snapshot Preview</button>
+      </div>
+
+      <div class="card">
+        <div class="lbl" style="align-self:flex-start">📤 Share & Save Image</div>
+        <button class="btn ok" id="shareJpgBtn">📤 Share JPG (WhatsApp / Apps)</button>
+        <div class="row">
+          <button class="btn p" id="saveJpgBtn">💾 Save JPG</button>
+          <button class="btn gold" id="savePngBtn">🖼️ Save PNG</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lbl" style="align-self:flex-start">📁 Project Backup (.TXT)</div>
+        <div class="row">
+          <button class="btn" id="saveTxtBtn">📝 Save TXT</button>
+          <button class="btn" id="openBtn">📂 Open TXT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="nav">
+    <button class="on" data-t="screen-cloud" onclick="navTo('screen-cloud')">☁️ Cloud</button>
+    <button data-t="screen-controls" onclick="navTo('screen-controls')">🎨 Controls</button>
+    <button data-t="screen-export" onclick="navTo('screen-export')">📤 Save & Share</button>
+  </nav>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal" id="confirmModal">
+    <div class="mbox">
+      <div style="font-size:1.2rem;font-weight:900;color:var(--bad)">🧹 CLEAR EVERYTHING?</div>
+      <div style="font-size:.88rem;color:var(--sub);line-height:1.45">Remove the topic and all words from the cloud? This cannot be undone.</div>
+      <div class="row">
+        <button class="btn" id="confirmCancel">Cancel</button>
+        <button class="btn bad" id="confirmOk">Yes, Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".txt">
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ============ SOUND & THEME (Synced with Master Ruler) ============ */
+let muted = localStorage.getItem('eka_wc_mute') === '1', ac = null;
+function beep(f = 520, d = 0.08, type = 'sine') {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = 0.06;
+    o.connect(g); g.connect(ac.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+    o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+function toggleMute() {
+  muted = !muted;
+  localStorage.setItem('eka_wc_mute', muted ? '1' : '0');
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('eka_wordguess_theme', t);
+  document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelector('meta[name=theme-color]').content = {
+    '3d-glass': '#a8edea',
+    'modern-2x2': '#fcb69f',
+    'dark-neon': '#0f172a',
+    'midnight-dark': '#020617'
+  }[t] || '#a8edea';
+}
+function navTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  const titles = {
+    'screen-cloud': 'Aurora Word Cloud',
+    'screen-controls': 'Cloud Controls',
+    'screen-export': 'Save & Share JPG'
+  };
+  $('headerTitle').textContent = titles[id] || 'Aurora Word Cloud';
+  if (id === 'screen-export' && state.words.length > 0) {
+    renderPreviewSnapshot();
+  }
+}
+function goBack() {
+  if ($('screen-cloud').classList.contains('active')) {
+    location.href = 'games.html';
+  } else {
+    navTo('screen-cloud');
+  }
+}
+
+/* ============ FONT & COLOR PALETTES ============ */
+const ALL_FONTS = [
+  "'Caveat', cursive","'Shadows Into Light', cursive","'Indie Flower', cursive",
+  "'Kalam', cursive","'Architects Daughter', cursive","'Patrick Hand', cursive",
+  "'Gochi Hand', cursive","'Handlee', cursive","'Gloria Hallelujah', cursive",
+  "'Dancing Script', cursive","'Pacifico', cursive","'Satisfy', cursive",
+  "'Yellowtail', cursive","'Lobster', cursive","'Permanent Marker', cursive",
+  "'Amatic SC', cursive","'Bangers', cursive","'Fredoka One', cursive",
+  "'Righteous', cursive","'Luckiest Guy', cursive","'Baloo 2', cursive",
+  "'Bubblegum Sans', cursive","'Chewy', cursive","'Concert One', cursive",
+  "'Passion One', cursive","'Alfa Slab One', cursive","'Abril Fatface', cursive",
+  "'Orbitron', sans-serif","'Audiowide', cursive","'Share Tech Mono', monospace",
+  "'Russo One', sans-serif","'Rajdhani', sans-serif","'Exo 2', sans-serif",
+  "'Black Ops One', cursive","'Bungee', cursive","'Cinzel', serif","'Playfair Display', serif"
+];
+
+const FONT_WIDTH_FACTOR = {
+  "'Bungee', cursive": 1.35, "'Black Ops One', cursive": 1.25, "'Alfa Slab One', cursive": 1.25,
+  "'Luckiest Guy', cursive": 1.15, "'Bangers', cursive": 1.15, "'Orbitron', sans-serif": 1.18,
+  "'Audiowide', cursive": 1.18, "'Permanent Marker', cursive": 1.12, "'Russo One', sans-serif": 1.08,
+  "'Rajdhani', sans-serif": 0.9, "'Exo 2', sans-serif": 0.95, "'Dancing Script', cursive": 0.85,
+  "'Pacifico', cursive": 1.08, "'Caveat', cursive": 0.85, "'Amatic SC', cursive": 0.72,
+  "'Abril Fatface', cursive": 1.15, "'Cinzel', serif": 1.08, "'Playfair Display', serif": 1.05,
+  "default": 1.0
+};
+
+const TEXT_COLORS = [
+  '#fef3c7','#fbbf24','#f59e0b','#fb923c','#f87171','#ef4444','#fb7185',
+  '#f472b6','#e879f9','#c084fc','#a78bfa','#818cf8','#60a5fa','#38bdf8',
+  '#22d3ee','#2dd4bf','#34d399','#4ade80','#a3e635','#facc15','#ffffff'
+];
+const BG_COLORS = [
+  'rgba(251,191,36,0.32)','rgba(251,146,60,0.32)','rgba(248,113,113,0.32)',
+  'rgba(244,114,182,0.32)','rgba(192,132,252,0.32)','rgba(129,140,248,0.32)',
+  'rgba(56,189,248,0.32)','rgba(34,211,238,0.32)','rgba(52,211,153,0.32)'
+];
+const HIGHLIGHTER_COLORS = [
+  'rgba(250,204,21,0.5)','rgba(244,114,182,0.5)','rgba(74,222,128,0.5)',
+  'rgba(96,165,250,0.5)','rgba(192,132,252,0.5)','rgba(34,211,238,0.5)'
+];
+const BORDER_STYLES = ['2px solid','2px dashed','2px dotted','3px double'];
+
+const CONFIG = {
+  MIN_FONT_SIZE: 14,
+  MAX_FONT_SIZE: 40,
+  MAX_WORD_WIDTH_RATIO: 0.44,
+  MAX_WORD_LENGTH: 30,
+  PLACEMENT_PADDING: 5,
+  PLACEMENT_ANGLE_STEP: 0.35,
+  PLACEMENT_RADIUS_STEP: 0.5,
+  ROTATION_MIN: -26,
+  ROTATION_MAX: 26,
+  MAX_UNDO_STACK: 30,
+  EXPORT_SCALE: 2,
+  JPG_QUALITY: 0.94
+};
+
+const state = {
+  words: [],
+  undoStack: [],
+  wordFrequency: {},
+  currentFx: 'fx-glow-wave',
+  selectedId: null,
+  isDragging: false,
+  isRotating: false,
+  dragTarget: null,
+  rotateTarget: null,
+  dragOffset: { x: 0, y: 0 },
+  rotateStartAngle: 0,
+  rotateInitialRotation: 0,
+  pinchStartDist: 0,
+  pinchStartAngle: 0,
+  pinchInitialSize: 20,
+  pinchInitialRot: 0,
+  lastCanvasSize: { w: 0, h: 0 }
+};
+
+const DOM = {
+  cloudWrap: $('cloudWrap'),
+  topicDisplay: $('topicDisplay'),
+  topicInput: $('topicInput'),
+  wordInput: $('wordInput'),
+  addBtn: $('addBtn'),
+  fxSelect: $('fxSelect'),
+  wordChips: $('wordChips'),
+  confirmModal: $('confirmModal'),
+  statTotal: $('statTotal'),
+  statUnique: $('statUnique'),
+  statFx: $('statFx'),
+  toast: $('toast'),
+  emptyState: $('emptyState'),
+  fileInput: $('fileInput'),
+  angleIndicator: $('angleIndicator'),
+  wordToolbar: $('wordToolbar')
+};
+
+/* ============ UTILITIES ============ */
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+const randRange = (min, max) => min + Math.random() * (max - min);
+const randInt = (min, max) => Math.floor(randRange(min, max + 1));
+const generateId = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function sanitizeText(text) {
+  return text ? text.trim().slice(0, CONFIG.MAX_WORD_LENGTH).replace(/[<>]/g, '') : '';
+}
+function rectsOverlap(a, b, pad = CONFIG.PLACEMENT_PADDING) {
+  return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+}
+function showToast(msg, duration = 2000) {
+  DOM.toast.textContent = msg;
+  DOM.toast.classList.add('show');
+  clearTimeout(DOM.toast._t);
+  DOM.toast._t = setTimeout(() => DOM.toast.classList.remove('show'), duration);
+}
+function getTopMargin() {
+  return Math.max(64, (DOM.topicDisplay.offsetHeight || 44) + 26);
+}
+function updateStats() {
+  DOM.statTotal.textContent = state.words.length;
+  DOM.statUnique.textContent = Object.keys(state.wordFrequency).length;
+  DOM.emptyState.classList.toggle('hidden', state.words.length > 0);
+}
+function setTopic(value) {
+  DOM.topicDisplay.textContent = value;
+  DOM.topicDisplay.dataset.text = value;
+  DOM.topicDisplay.classList.remove('swap');
+  void DOM.topicDisplay.offsetWidth;
+  DOM.topicDisplay.classList.add('swap');
+  fitTitle();
+}
+function setFxMode(fxClass) {
+  const modes = ['fx-glow-wave', 'fx-glow', 'fx-wave', 'fx-bounce', 'fx-pulse', 'fx-float'];
+  DOM.cloudWrap.classList.remove(...modes);
+  DOM.cloudWrap.classList.add(fxClass);
+  state.currentFx = fxClass;
+  if (DOM.fxSelect.value !== fxClass) DOM.fxSelect.value = fxClass;
+  DOM.statFx.textContent = fxClass.replace('fx-', '').toUpperCase();
+}
+function fitTitle() {
+  const el = DOM.topicDisplay;
+  el.style.fontSize = '';
+  const avail = DOM.cloudWrap.clientWidth * 0.92;
+  const w = el.offsetWidth;
+  if (w > avail && w > 0) {
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = Math.max(16, base * avail / w) + 'px';
+  }
+}
+function getBBox(el) {
+  const ow = el.offsetWidth, oh = el.offsetHeight;
+  const rad = Math.abs(parseFloat(el.dataset.rotation) || 0) * Math.PI / 180;
+  const ew = ow * Math.cos(rad) + oh * Math.sin(rad);
+  const eh = ow * Math.sin(rad) + oh * Math.cos(rad);
+  const cx = (parseFloat(el.style.left) || 0) + ow / 2;
+  const cy = (parseFloat(el.style.top) || 0) + oh / 2;
+  return { left: cx - ew / 2, top: cy - eh / 2, right: cx + ew / 2, bottom: cy + eh / 2, ew, eh, ow, oh };
+}
+function spawnBurst(el) {
+  const b = getBBox(el);
+  const d = document.createElement('div');
+  d.className = 'burst';
+  d.style.left = (b.left + b.ew / 2) + 'px';
+  d.style.top = (b.top + b.eh / 2) + 'px';
+  d.style.setProperty('--c', el.style.color || '#fff');
+  DOM.cloudWrap.appendChild(d);
+  setTimeout(() => d.remove(), 800);
+}
+function leaveEl(el, delay = 0) {
+  el.classList.remove('live', 'selected', 'dragging', 'rotating', 'moving');
+  el.classList.add('leaving');
+  if (delay) el.style.animationDelay = delay + 'ms';
+  setTimeout(() => el.remove(), 420 + delay);
+}
+
+/* ============ SELECTION & TOUCH TOOLBAR ============ */
+function selectWord(id) {
+  state.selectedId = id;
+  state.words.forEach(w => w.el.classList.toggle('selected', w.id === id));
+  DOM.wordToolbar.classList.toggle('show', Boolean(id));
+}
+function getSelectedWord() {
+  return state.words.find(w => w.id === state.selectedId) || null;
+}
+
+/* ============ SMART FONT SIZE & PLACEMENT ============ */
+function calculateFontSize(word, fontFamily) {
+  const wordLen = word.length;
+  const cw = DOM.cloudWrap.clientWidth || 340;
+  const isMobile = cw < 600;
+  const minSz = isMobile ? 14 : 16;
+  const maxSz = isMobile ? 34 : 46;
+  const maxAllowedWidth = cw * (isMobile ? 0.46 : 0.35);
+  const widthFactor = FONT_WIDTH_FACTOR[fontFamily] || FONT_WIDTH_FACTOR.default;
+
+  let size = randInt(minSz, maxSz);
+  if (wordLen > 10) size = Math.floor(size * (10 / wordLen));
+  else if (wordLen > 6) size = Math.floor(size * (8 / wordLen));
+  size = Math.floor(size / widthFactor);
+
+  let est = size * wordLen * 0.6 * widthFactor;
+  while (est > maxAllowedWidth && size > minSz) {
+    size -= 2;
+    est = size * wordLen * 0.6 * widthFactor;
+  }
+  return Math.max(minSz, size);
+}
+
+function findPosition(ew, eh) {
+  const cw = DOM.cloudWrap.clientWidth;
+  const ch = DOM.cloudWrap.clientHeight;
+  const topMargin = getTopMargin();
+  const cx = cw / 2;
+  const cy = (ch + topMargin) / 2;
+  const aspect = Math.max(0.7, Math.min(2.0, cw / Math.max(1, ch - topMargin)));
+
+  let angle = Math.random() * Math.PI * 2;
+  let radius = 0;
+  const maxRadius = Math.max(cw, ch);
+
+  while (radius < maxRadius) {
+    const x = cx + Math.cos(angle) * radius * aspect - ew / 2;
+    const y = cy + Math.sin(angle) * radius - eh / 2;
+
+    if (x < 6 || y < topMargin || x + ew > cw - 6 || y + eh > ch - 12) {
+      angle += CONFIG.PLACEMENT_ANGLE_STEP;
+      radius += CONFIG.PLACEMENT_RADIUS_STEP * 0.5;
+      continue;
+    }
+
+    const candidate = { left: x, top: y, right: x + ew, bottom: y + eh };
+    let collision = false;
+    for (const placed of state.words) {
+      if (rectsOverlap(candidate, placed.rect)) { collision = true; break; }
+    }
+    if (!collision) return { x, y };
+
+    angle += CONFIG.PLACEMENT_ANGLE_STEP;
+    radius += CONFIG.PLACEMENT_RADIUS_STEP * 0.25;
+  }
+  return null;
+}
+
+/* ============ WORD STYLING & CRUD ============ */
+function applyWordStyle(el, text, keepSize = false) {
+  const font = rand(ALL_FONTS);
+  const textColor = rand(TEXT_COLORS);
+  const size = keepSize ? (parseFloat(el.style.fontSize) || 20) : calculateFontSize(text, font);
+  const rotate = randRange(CONFIG.ROTATION_MIN, CONFIG.ROTATION_MAX);
+
+  el.style.fontFamily = font;
+  el.style.color = textColor;
+  el.style.setProperty('--word-color', textColor);
+  el.style.fontSize = size + 'px';
+  el.dataset.rotation = rotate.toFixed(1);
+  el.style.transform = `rotate(${rotate}deg)`;
+  el.style.background = 'none';
+  el.style.border = 'none';
+
+  const styleRoll = Math.random();
+  if (styleRoll < 0.38) {
+    const hlColor = rand(HIGHLIGHTER_COLORS);
+    el.style.background = `linear-gradient(120deg, ${hlColor} 0%, ${hlColor} 100%)`;
+    el.style.backgroundSize = '100% 55%';
+    el.style.backgroundPosition = '0 90%';
+    el.style.backgroundRepeat = 'no-repeat';
+    el.style.borderRadius = '4px';
+  } else if (styleRoll < 0.68) {
+    el.style.background = rand(BG_COLORS);
+    el.style.borderRadius = '18px';
+    el.style.border = `${rand(BORDER_STYLES)} ${rand(TEXT_COLORS)}`;
+  } else if (styleRoll < 0.88) {
+    el.style.border = `${rand(BORDER_STYLES)} ${rand(TEXT_COLORS)}`;
+    el.style.borderRadius = Math.random() < 0.5 ? '6px' : '0px';
+  }
+
+  el.style.textShadow = Math.random() < 0.5
+    ? `0 2px 4px rgba(0,0,0,0.6), 0 0 8px ${textColor}66`
+    : '0 2px 4px rgba(0,0,0,0.5)';
+
+  el.style.setProperty('--float-dur', randRange(5, 9).toFixed(2) + 's');
+  el.style.setProperty('--float-delay', (-randRange(0, 8)).toFixed(2) + 's');
+  el.style.setProperty('--fx', randRange(-2.5, 2.5).toFixed(1) + 'px');
+  el.style.setProperty('--fy', randRange(2, 4).toFixed(1) + 'px');
+  el.style.setProperty('--wave-dur', randRange(2.6, 4.0).toFixed(2) + 's');
+  el.style.setProperty('--wave-delay', (-randRange(0, 4)).toFixed(2) + 's');
+  el.style.setProperty('--glow-dur', randRange(2.0, 3.4).toFixed(2) + 's');
+  el.style.setProperty('--glow-delay', (-randRange(0, 3)).toFixed(2) + 's');
+
+  if (!el.querySelector('.rotate-handle')) {
+    const handle = document.createElement('div');
+    handle.className = 'rotate-handle';
+    el.appendChild(handle);
+  }
+}
+
+function addWord(text, options = {}) {
+  text = sanitizeText(text);
+  if (!text) {
+    showToast('⚠️ Type a word first');
+    return false;
+  }
+
+  const key = text.toLowerCase();
+  state.wordFrequency[key] = (state.wordFrequency[key] || 0) + 1;
+
+  const id = generateId();
+  const el = document.createElement('div');
+  el.className = 'cloud-word';
+  el.textContent = text;
+  el.dataset.id = id;
+  el.dataset.text = text;
+
+  applyWordStyle(el, text);
+
+  const hasPos = Number.isFinite(options.left) && Number.isFinite(options.top);
+  if (options.rotation !== undefined) {
+    el.dataset.rotation = options.rotation;
+    el.style.transform = `rotate(${options.rotation}deg)`;
+  }
+  if (options.font) el.style.fontFamily = options.font;
+  if (options.color) {
+    el.style.color = options.color;
+    el.style.setProperty('--word-color', options.color);
+  }
+  if (options.size) el.style.fontSize = options.size + 'px';
+
+  el.style.visibility = 'hidden';
+  el.style.left = (hasPos ? options.left : 0) + 'px';
+  el.style.top = (hasPos ? options.top : 0) + 'px';
+  DOM.cloudWrap.appendChild(el);
+
+  if (!hasPos) {
+    const b = getBBox(el);
+    const pos = findPosition(b.ew, b.eh);
+    const cw = DOM.cloudWrap.clientWidth;
+    const ch = DOM.cloudWrap.clientHeight;
+    const topMargin = getTopMargin();
+
+    if (!pos) {
+      const bx = Math.max(8, Math.random() * Math.max(10, cw - b.ew - 16));
+      const by = Math.max(topMargin, topMargin + Math.random() * Math.max(10, ch - b.eh - topMargin - 16));
+      el.style.left = (bx + (b.ew - b.ow) / 2) + 'px';
+      el.style.top = (by + (b.eh - b.oh) / 2) + 'px';
+    } else {
+      el.style.left = (pos.x + (b.ew - b.ow) / 2) + 'px';
+      el.style.top = (pos.y + (b.eh - b.oh) / 2) + 'px';
+    }
+  }
+
+  const delay = options.delay || 0;
+  el.style.setProperty('--enter-delay', delay + 'ms');
+  el.style.visibility = 'visible';
+  el.classList.add('live');
+  if (options.burst !== false) {
+    beep(620, 0.07);
+    setTimeout(() => spawnBurst(el), delay + 100);
+  }
+
+  const bb = getBBox(el);
+  const wordData = {
+    id, text, el,
+    rect: { left: bb.left, top: bb.top, right: bb.right, bottom: bb.bottom }
+  };
+
+  state.words.push(wordData);
+  state.undoStack.push({ type: 'add', id, text });
+  if (state.undoStack.length > CONFIG.MAX_UNDO_STACK) state.undoStack.shift();
+
+  createChip(wordData);
+  updateStats();
+  return true;
+}
+
+function createChip(wordData) {
+  const chip = document.createElement('span');
+  chip.className = 'chip';
+  chip.dataset.id = wordData.id;
+
+  const t = document.createElement('span');
+  t.textContent = wordData.text;
+
+  const x = document.createElement('span');
+  x.className = 'x';
+  x.textContent = '×';
+  x.onclick = e => { e.stopPropagation(); removeWord(wordData.id); };
+
+  chip.appendChild(t);
+  chip.appendChild(x);
+  DOM.wordChips.appendChild(chip);
+}
+
+function removeWord(id) {
+  const idx = state.words.findIndex(w => w.id === id);
+  if (idx < 0) return;
+  const wordData = state.words[idx];
+  if (state.selectedId === id) selectWord(null);
+  spawnBurst(wordData.el);
+  leaveEl(wordData.el);
+  state.words.splice(idx, 1);
+
+  const key = wordData.text.toLowerCase();
+  if (state.wordFrequency[key]) {
+    state.wordFrequency[key]--;
+    if (state.wordFrequency[key] === 0) delete state.wordFrequency[key];
+  }
+
+  const chip = DOM.wordChips.querySelector(`.chip[data-id="${id}"]`);
+  if (chip) chip.remove();
+
+  state.undoStack.push({ type: 'remove', id, text: wordData.text });
+  beep(300, 0.08);
+  updateStats();
+}
+
+function undoLastAction() {
+  if (!state.undoStack.length) {
+    showToast('⚠️ Nothing to undo');
+    return;
+  }
+  const action = state.undoStack.pop();
+  if (action.type === 'add') {
+    const idx = state.words.findIndex(w => w.id === action.id);
+    if (idx >= 0) {
+      const wd = state.words[idx];
+      if (state.selectedId === action.id) selectWord(null);
+      leaveEl(wd.el);
+      state.words.splice(idx, 1);
+      const key = action.text.toLowerCase();
+      if (state.wordFrequency[key]) {
+        state.wordFrequency[key]--;
+        if (!state.wordFrequency[key]) delete state.wordFrequency[key];
+      }
+      const chip = DOM.wordChips.querySelector(`.chip[data-id="${action.id}"]`);
+      if (chip) chip.remove();
+      updateStats();
+      showToast('↶ Undid: ' + action.text);
+    }
+  } else if (action.type === 'remove') {
+    addWord(action.text);
+    showToast('↶ Restored: ' + action.text);
+  }
+}
+
+function clearAll() {
+  selectWord(null);
+  state.words.forEach((w, i) => leaveEl(w.el, Math.min(i * 20, 400)));
+  state.words = [];
+  state.wordFrequency = {};
+  state.undoStack = [];
+  DOM.wordChips.innerHTML = '';
+  DOM.topicInput.value = 'EKA-WORDS';
+  setTopic('EKA-WORDS');
+  DOM.wordInput.value = '';
+  updateStats();
+  showToast('🧹 Cloud cleared!');
+}
+
+function shuffleAll() {
+  if (!state.words.length) {
+    showToast('⚠️ Add words first');
+    return;
+  }
+  selectWord(null);
+  beep(580, 0.09);
+  const list = state.words.map(w => ({ text: w.text, el: w.el, id: w.id }));
+  state.words = [];
+
+  list.forEach((w, i) => {
+    const b = getBBox(w.el);
+    const pos = findPosition(b.ew, b.eh);
+    w.el.classList.add('moving');
+    w.el.style.transitionDelay = Math.min(i * 15, 350) + 'ms';
+    if (pos) {
+      w.el.style.left = (pos.x + (b.ew - b.ow) / 2) + 'px';
+      w.el.style.top = (pos.y + (b.eh - b.oh) / 2) + 'px';
+    }
+    const nb = getBBox(w.el);
+    state.words.push({
+      id: w.id, text: w.text, el: w.el,
+      rect: { left: nb.left, top: nb.top, right: nb.right, bottom: nb.bottom }
+    });
+  });
+
+  setTimeout(() => {
+    list.forEach(w => {
+      w.el.classList.remove('moving');
+      w.el.style.transitionDelay = '';
+    });
+  }, 1200);
+  showToast('🔀 Shuffled!');
+}
+
+/* ============ CAPTURE, SAVE & SHARE JPG/PNG ============ */
+async function captureCloudCanvas() {
+  selectWord(null);
+  DOM.cloudWrap.classList.add('exporting');
+  await new Promise(r => setTimeout(r, 90));
+  try {
+    return await html2canvas(DOM.cloudWrap, {
+      backgroundColor: '#0f0c29',
+      scale: CONFIG.EXPORT_SCALE,
+      useCORS: true,
+      logging: false,
+      allowTaint: true,
+      width: DOM.cloudWrap.offsetWidth,
+      height: DOM.cloudWrap.offsetHeight
+    });
+  } finally {
+    DOM.cloudWrap.classList.remove('exporting');
+  }
+}
+
+async function renderPreviewSnapshot() {
+  if (!state.words.length) return;
+  try {
+    const canvas = await captureCloudCanvas();
+    const img = $('previewImg');
+    img.src = canvas.toDataURL('image/jpeg', CONFIG.JPG_QUALITY);
+    img.style.display = 'block';
+    $('previewPlaceholder').style.display = 'none';
+  } catch (e) {}
+}
+
+async function exportImage(format = 'jpeg', shareMode = false) {
+  if (!state.words.length) {
+    showToast('⚠️ Add some words first!');
+    return;
+  }
+
+  try {
+    showToast(shareMode ? '📤 Preparing JPG to share...' : `📸 Saving ${format.toUpperCase()}...`, 2000);
+    const canvas = await captureCloudCanvas();
+
+    const topicSlug = (DOM.topicInput.value || 'eka_wordcloud').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+    const ext = format === 'png' ? 'png' : 'jpg';
+    const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+    const quality = format === 'png' ? undefined : CONFIG.JPG_QUALITY;
+    const filename = `${topicSlug}_${Date.now()}.${ext}`;
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+
+    if (shareMode && blob && navigator.share) {
+      const file = new File([blob], filename, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: DOM.topicInput.value || 'Aurora Word Cloud',
+          text: `Check out my Word Cloud: ${DOM.topicInput.value || 'EKA-WORDS'}`,
+          files: [file]
+        });
+        beep(780, 0.12);
+        showToast('✅ Shared successfully!');
+        return;
+      }
+    }
+
+    // Standard Download (or Fallback when Web Share file sharing isn't supported)
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    beep(780, 0.12);
+    showToast(shareMode ? '💾 Saved JPG (Share via Gallery)' : `✅ Saved ${ext.toUpperCase()}!`);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // User closed share sheet
+    console.error('Export/Share error:', err);
+    showToast('❌ Could not export image');
+  }
+}
+
+/* ============ SAVE / LOAD .TXT ============ */
+function saveAsText() {
+  if (!state.words.length) {
+    showToast('⚠️ Add words first!');
+    return;
+  }
+  const topic = DOM.topicInput.value || 'EKA-WORDS';
+  const lines = [
+    '# Aurora Word Cloud - Saved File',
+    `TOPIC:${topic}`,
+    `FX:${state.currentFx}`,
+    '---'
+  ];
+  state.words.forEach(w => {
+    lines.push(`WORD:${w.text}|${parseFloat(w.el.style.left).toFixed(1)}|${parseFloat(w.el.style.top).toFixed(1)}|${w.el.dataset.rotation || 0}|${w.el.style.fontFamily || ''}|${w.el.style.color || ''}|${parseFloat(w.el.style.fontSize).toFixed(1)}`);
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.download = `${topic.replace(/\s+/g, '_')}_wordcloud.txt`;
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast('✅ Saved TXT!');
+}
+
+function handleFileLoad(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const lines = evt.target.result.split('\n');
+      let topic = 'EKA-WORDS', fx = state.currentFx;
+      const items = [];
+      lines.forEach(l => {
+        l = l.trim();
+        if (l.startsWith('TOPIC:')) topic = l.slice(6);
+        else if (l.startsWith('FX:')) fx = l.slice(3).trim();
+        else if (l.startsWith('WORD:')) {
+          const p = l.slice(5).split('|');
+          if (p.length >= 4) {
+            items.push({
+              text: p[0], left: parseFloat(p[1]), top: parseFloat(p[2]),
+              rotation: parseFloat(p[3]) || 0, font: p[4] || '',
+              color: p[5] || '', size: parseFloat(p[6]) || 0
+            });
+          }
+        }
+      });
+      clearAll();
+      DOM.topicInput.value = topic;
+      setTopic(topic);
+      if (fx) setFxMode(fx);
+      items.forEach((w, i) => addWord(w.text, { ...w, delay: 120 + i * 35, burst: false }));
+      navTo('screen-cloud');
+      showToast(`✅ Loaded ${items.length} words!`);
+    } catch (err) {
+      showToast('❌ Invalid TXT file');
+    }
+  };
+  reader.readAsText(file);
+  DOM.fileInput.value = '';
+}
+
+/* ============ TOUCH & MOUSE DRAG / ROTATE / PINCH ============ */
+function syncRect(el) {
+  const wd = state.words.find(w => w.el === el);
+  if (wd) {
+    const b = getBBox(el);
+    wd.rect = { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+  }
+}
+
+function initInteractions() {
+  const wrap = DOM.cloudWrap;
+
+  // Mouse handlers
+  wrap.addEventListener('mousedown', e => {
+    const handle = e.target.closest('.rotate-handle');
+    const wordEl = e.target.closest('.cloud-word');
+    if (!wordEl || wordEl.classList.contains('leaving')) {
+      selectWord(null);
+      return;
+    }
+    selectWord(wordEl.dataset.id);
+    if (handle) {
+      state.isRotating = true;
+      state.rotateTarget = wordEl;
+      wordEl.classList.add('rotating');
+      const r = wordEl.getBoundingClientRect();
+      state.rotateStartAngle = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      state.rotateInitialRotation = parseFloat(wordEl.dataset.rotation) || 0;
+    } else {
+      state.isDragging = true;
+      state.dragTarget = wordEl;
+      wordEl.classList.add('dragging');
+      const wr = wrap.getBoundingClientRect();
+      state.dragOffset.x = e.clientX - wr.left - (parseFloat(wordEl.style.left) || 0);
+      state.dragOffset.y = e.clientY - wr.top - (parseFloat(wordEl.style.top) || 0);
+    }
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (state.isRotating && state.rotateTarget) {
+      const r = state.rotateTarget.getBoundingClientRect();
+      const ang = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      let rot = state.rotateInitialRotation + (ang - state.rotateStartAngle);
+      while (rot > 180) rot -= 360;
+      while (rot < -180) rot += 360;
+      state.rotateTarget.dataset.rotation = rot.toFixed(1);
+      state.rotateTarget.style.transform = `rotate(${rot}deg)`;
+      syncRect(state.rotateTarget);
+      DOM.angleIndicator.textContent = `${Math.round(rot)}°`;
+      DOM.angleIndicator.classList.add('show');
+    } else if (state.isDragging && state.dragTarget) {
+      moveWordTo(state.dragTarget, e.clientX, e.clientY);
+    }
+  });
+
+  document.addEventListener('mouseup', endPointer);
+
+  // Touch handlers (single-finger drag + two-finger pinch rotate/scale)
+  wrap.addEventListener('touchstart', e => {
+    if (e.target.closest('.word-toolbar')) return;
+    if (e.touches.length === 2 && state.selectedId) {
+      const wd = getSelectedWord();
+      if (!wd) return;
+      state.isDragging = false;
+      state.isRotating = true;
+      state.rotateTarget = wd.el;
+      const [t1, t2] = [e.touches[0], e.touches[1]];
+      state.pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      state.pinchStartAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+      state.pinchInitialSize = parseFloat(wd.el.style.fontSize) || 20;
+      state.pinchInitialRot = parseFloat(wd.el.dataset.rotation) || 0;
+      e.preventDefault();
+      return;
+    }
+
+    const t = e.touches[0];
+    const target = document.elementFromPoint(t.clientX, t.clientY);
+    const handle = target && target.closest('.rotate-handle');
+    const wordEl = target && target.closest('.cloud-word');
+
+    if (!wordEl || wordEl.classList.contains('leaving')) {
+      selectWord(null);
+      return;
+    }
+    selectWord(wordEl.dataset.id);
+
+    if (handle) {
+      state.isRotating = true;
+      state.rotateTarget = wordEl;
+      wordEl.classList.add('rotating');
+      const r = wordEl.getBoundingClientRect();
+      state.rotateStartAngle = Math.atan2(t.clientY - (r.top + r.height / 2), t.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      state.rotateInitialRotation = parseFloat(wordEl.dataset.rotation) || 0;
+    } else {
+      state.isDragging = true;
+      state.dragTarget = wordEl;
+      wordEl.classList.add('dragging');
+      const wr = wrap.getBoundingClientRect();
+      state.dragOffset.x = t.clientX - wr.left - (parseFloat(wordEl.style.left) || 0);
+      state.dragOffset.y = t.clientY - wr.top - (parseFloat(wordEl.style.top) || 0);
+    }
+    e.preventDefault();
+  }, { passive: false });
+
+  wrap.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && state.isRotating && state.rotateTarget) {
+      const [t1, t2] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const ang = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+      const scaleRatio = dist / Math.max(10, state.pinchStartDist);
+      const newSize = Math.max(12, Math.min(64, state.pinchInitialSize * scaleRatio));
+      let newRot = state.pinchInitialRot + (ang - state.pinchStartAngle);
+      state.rotateTarget.style.fontSize = newSize.toFixed(1) + 'px';
+      state.rotateTarget.dataset.rotation = newRot.toFixed(1);
+      state.rotateTarget.style.transform = `rotate(${newRot}deg)`;
+      syncRect(state.rotateTarget);
+      DOM.angleIndicator.textContent = `${Math.round(newRot)}° · ${Math.round(newSize)}px`;
+      DOM.angleIndicator.classList.add('show');
+      e.preventDefault();
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      if (state.isRotating && state.rotateTarget) {
+        const r = state.rotateTarget.getBoundingClientRect();
+        const ang = Math.atan2(t.clientY - (r.top + r.height / 2), t.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+        let rot = state.rotateInitialRotation + (ang - state.rotateStartAngle);
+        state.rotateTarget.dataset.rotation = rot.toFixed(1);
+        state.rotateTarget.style.transform = `rotate(${rot}deg)`;
+        syncRect(state.rotateTarget);
+        DOM.angleIndicator.textContent = `${Math.round(rot)}°`;
+        DOM.angleIndicator.classList.add('show');
+        e.preventDefault();
+      } else if (state.isDragging && state.dragTarget) {
+        moveWordTo(state.dragTarget, t.clientX, t.clientY);
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+
+  wrap.addEventListener('touchend', endPointer);
+  wrap.addEventListener('touchcancel', endPointer);
+}
+
+function moveWordTo(el, cx, cy) {
+  const wr = DOM.cloudWrap.getBoundingClientRect();
+  const x = cx - wr.left - state.dragOffset.x;
+  const y = cy - wr.top - state.dragOffset.y;
+  const b = getBBox(el);
+  const dx = (b.ew - b.ow) / 2, dy = (b.eh - b.oh) / 2;
+  const minX = 4 + dx, maxX = wr.width - 4 - (b.ow + b.ew) / 2;
+  const minY = getTopMargin() + dy, maxY = wr.height - 8 - (b.oh + b.eh) / 2;
+  el.style.left = Math.max(minX, Math.min(x, Math.max(minX, maxX))) + 'px';
+  el.style.top = Math.max(minY, Math.min(y, Math.max(minY, maxY))) + 'px';
+  syncRect(el);
+}
+
+function endPointer() {
+  if (state.rotateTarget) { state.rotateTarget.classList.remove('rotating'); state.rotateTarget = null; }
+  if (state.dragTarget) { state.dragTarget.classList.remove('dragging'); state.dragTarget = null; }
+  state.isDragging = false;
+  state.isRotating = false;
+  DOM.angleIndicator.classList.remove('show');
+}
+
+/* ============ TOUCH TOOLBAR ACTIONS ============ */
+function adjustSelected({ dRot = 0, dSize = 0, restyle = false, del = false }) {
+  const wd = getSelectedWord();
+  if (!wd) return;
+  if (del) { removeWord(wd.id); return; }
+  if (restyle) {
+    applyWordStyle(wd.el, wd.text, true);
+    beep(660, 0.06);
+  }
+  if (dRot) {
+    const rot = (parseFloat(wd.el.dataset.rotation) || 0) + dRot;
+    wd.el.dataset.rotation = rot.toFixed(1);
+    wd.el.style.transform = `rotate(${rot}deg)`;
+    DOM.angleIndicator.textContent = `${Math.round(rot)}°`;
+    DOM.angleIndicator.classList.add('show');
+    clearTimeout(DOM.angleIndicator._t);
+    DOM.angleIndicator._t = setTimeout(() => DOM.angleIndicator.classList.remove('show'), 900);
+  }
+  if (dSize) {
+    const cur = parseFloat(wd.el.style.fontSize) || 20;
+    const next = Math.max(12, Math.min(64, cur + dSize));
+    wd.el.style.fontSize = next + 'px';
+  }
+  syncRect(wd.el);
+}
+
+/* ============ INITIALIZATION ============ */
+function handleResize() {
+  fitTitle();
+  const nw = DOM.cloudWrap.clientWidth, nh = DOM.cloudWrap.clientHeight;
+  const ow = state.lastCanvasSize.w, oh = state.lastCanvasSize.h;
+  if (ow > 0 && oh > 0 && nw > 0 && nh > 0 && (Math.abs(nw - ow) > 20 || Math.abs(nh - oh) > 20)) {
+    const sx = nw / ow, sy = nh / oh;
+    state.words.forEach(w => {
+      const l = (parseFloat(w.el.style.left) || 0) * sx;
+      const t = (parseFloat(w.el.style.top) || 0) * sy;
+      w.el.style.left = Math.max(6, Math.min(nw - w.el.offsetWidth - 6, l)) + 'px';
+      w.el.style.top = Math.max(getTopMargin(), Math.min(nh - w.el.offsetHeight - 10, t)) + 'px';
+      syncRect(w.el);
+    });
+  }
+  if (nw > 0 && nh > 0) state.lastCanvasSize = { w: nw, h: nh };
+}
+
+function init() {
+  // Themes
+  $('themes').innerHTML = [
+    ['3d-glass', '3D Glass'],
+    ['modern-2x2', 'Modern'],
+    ['dark-neon', 'Neon'],
+    ['midnight-dark', 'Midnight']
+  ].map(([k, l]) => `<button data-t="${k}" onclick="setTheme('${k}')">${l}</button>`).join('');
+  setTheme(localStorage.getItem('eka_wordguess_theme') || '3d-glass');
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+
+  // Inputs & Buttons
+  DOM.topicInput.addEventListener('input', () => setTopic(DOM.topicInput.value.trim() || 'EKA-WORDS'));
+  DOM.fxSelect.addEventListener('change', e => {
+    setFxMode(e.target.value);
+    showToast('Effect: ' + e.target.options[e.target.selectedIndex].text);
+  });
+
+  DOM.addBtn.addEventListener('click', () => {
+    if (addWord(DOM.wordInput.value)) {
+      DOM.wordInput.value = '';
+      DOM.wordInput.focus();
+    }
+  });
+  DOM.wordInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (addWord(DOM.wordInput.value)) DOM.wordInput.value = '';
+    }
+  });
+
+  $('shuffleBtn').onclick = shuffleAll;
+  $('undoBtn').onclick = undoLastAction;
+  $('quickShareBtn').onclick = () => exportImage('jpeg', true);
+  $('quickJpgBtn').onclick = () => exportImage('jpeg', false);
+  $('shareJpgBtn').onclick = () => exportImage('jpeg', true);
+  $('saveJpgBtn').onclick = () => exportImage('jpeg', false);
+  $('savePngBtn').onclick = () => exportImage('png', false);
+  $('refreshPreviewBtn').onclick = renderPreviewSnapshot;
+  $('saveTxtBtn').onclick = saveAsText;
+  $('openBtn').onclick = () => DOM.fileInput.click();
+  DOM.fileInput.addEventListener('change', handleFileLoad);
+
+  // Touch Toolbar
+  $('wtRotL').onclick = () => adjustSelected({ dRot: -12 });
+  $('wtRotR').onclick = () => adjustSelected({ dRot: 12 });
+  $('wtSmaller').onclick = () => adjustSelected({ dSize: -3 });
+  $('wtLarger').onclick = () => adjustSelected({ dSize: 3 });
+  $('wtRestyle').onclick = () => adjustSelected({ restyle: true });
+  $('wtDelete').onclick = () => adjustSelected({ del: true });
+
+  // Clear Modal
+  $('newBtn').onclick = () => {
+    if (!state.words.length) return showToast('⚠️ Nothing to clear');
+    DOM.confirmModal.classList.add('on');
+  };
+  $('confirmCancel').onclick = () => DOM.confirmModal.classList.remove('on');
+  $('confirmOk').onclick = () => { DOM.confirmModal.classList.remove('on'); clearAll(); };
+  DOM.confirmModal.onclick = e => { if (e.target === DOM.confirmModal) DOM.confirmModal.classList.remove('on'); };
+
+  initInteractions();
+  window.addEventListener('resize', handleResize);
+
+  const seedWords = ['EKA', 'ENGINEER', 'LEARN', 'CODE', 'AI', 'LOGIC', 'STUDENT', 'TEACHER', 'SCIENCE', 'FUN'];
+  const startSeed = () => {
+    fitTitle();
+    state.lastCanvasSize = { w: DOM.cloudWrap.clientWidth, h: DOM.cloudWrap.clientHeight };
+    seedWords.forEach((w, i) => addWord(w, { delay: 250 + i * 85 }));
+  };
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(startSeed).catch(startSeed);
+  } else {
+    setTimeout(startSeed, 300);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
