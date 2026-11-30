@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="3d-glass">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#a8edea">
+<title>EKA Human Benchmark</title>
+<style>
+:root,[data-theme="3d-glass"]{--bg:linear-gradient(135deg,#a8edea,#b5f0e0 50%,#88d8c0);--glass:rgba(255,255,255,.32);--bd:rgba(255,255,255,.65);--sh:0 8px 32px rgba(0,70,60,.12);--tx:#004d40;--sub:#00695c;--ac:#00897b;--bad:#ff6b6b;--ok:#00b894;--card:rgba(255,255,255,.7)}
+[data-theme="modern-2x2"]{--bg:linear-gradient(135deg,#ffecd2,#fcb69f);--glass:rgba(255,255,255,.6);--bd:rgba(255,255,255,.9);--tx:#44403c;--sub:#78716c;--ac:#fb923c;--bad:#ef4444;--ok:#22c55e;--card:rgba(255,255,255,.7)}
+[data-theme="dark-neon"]{--bg:linear-gradient(135deg,#0f172a,#1e293b);--glass:rgba(30,41,59,.8);--bd:rgba(148,163,184,.3);--tx:#f1f5f9;--sub:#94a3b8;--ac:#60a5fa;--bad:#f43f5e;--ok:#34d399;--card:rgba(51,65,85,.95)}
+[data-theme="midnight-dark"]{--bg:linear-gradient(135deg,#020617,#0f172a);--glass:rgba(15,23,42,.9);--bd:rgba(255,255,255,.15);--tx:#f1f5f9;--sub:#94a3b8;--ac:#38bdf8;--bad:#ef4444;--ok:#22c55e;--card:rgba(30,41,59,.95)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);background-size:100% 200%;animation:bgF 20s ease infinite;color:var(--tx);height:100vh;height:100dvh;width:100vw;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@keyframes bgF{0%,100%{background-position:0 0}50%{background-position:0 100%}}
+.app{width:100vw;max-width:480px;height:100%;display:flex;flex-direction:column;background:rgba(255,255,255,.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.15);border:1px solid var(--bd);position:relative;overflow:hidden}
+header{padding:10px 12px;flex-shrink:0;border-bottom:1px solid var(--bd);background:linear-gradient(rgba(255,255,255,.2),transparent)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:1.15rem;font-weight:800;text-align:center;flex:1}
+.ib{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.3);border:1px solid var(--bd);color:var(--tx);font-size:1rem;cursor:pointer;flex-shrink:0}
+#hud{display:none;gap:8px;margin-top:6px}
+.badge{flex:1;text-align:center;background:var(--glass);border:1px solid var(--bd);border-radius:20px;padding:5px 10px;font-size:.85rem;font-weight:700}
+.wrap{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:14px;display:none;flex-direction:column;gap:12px;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:sIn .3s ease}
+.screen.active{display:flex}
+@keyframes sIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:var(--glass);border:1px solid var(--bd);border-radius:22px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.inp{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.3);color:var(--tx);font-size:16px;outline:none;text-align:center;font-weight:600;user-select:text;-webkit-user-select:text}
+.inp:focus{border-color:var(--ac)}
+.btn{min-height:52px;width:100%;padding:0 20px;font-size:1rem;font-weight:700;border-radius:14px;background:var(--card);color:var(--tx);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.08);border:1px solid var(--bd);transition:transform .15s}
+.btn.p{background:var(--ac);color:#fff;border:none}
+.btn.ok{background:var(--ok);color:#fff;border:none}.btn.bad{background:var(--bad);color:#fff;border:none}
+.btn:active{transform:scale(.97);filter:brightness(.92)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;width:100%}.row>*{flex:1}
+.tbtn{justify-content:flex-start;text-align:left;min-height:58px;padding:0 14px}
+.tbtn small{margin-left:auto;font-size:.72rem;color:var(--sub);font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.themes button{padding:9px 2px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:.72rem}
+.themes button.on{background:var(--ac);color:#fff;border-color:transparent}
+.stat{font-size:.85rem;color:var(--sub);font-weight:600;text-align:center}
+.big{font-size:clamp(1.8rem,11vw,3.2rem);font-weight:900;text-align:center;word-break:break-all}
+.pbox{width:100%;min-height:150px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.04);border:2px solid var(--bd);border-radius:22px;position:relative}
+#v-fb{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:3rem;opacity:0;z-index:5;pointer-events:none}
+.word-enter{animation:wE .4s ease-out forwards}@keyframes wE{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.feedback-show{animation:fb 1.5s ease-out forwards}@keyframes fb{0%{transform:translateX(-50%) scale(.5);opacity:0}20%,80%{transform:translateX(-50%) scale(1.2);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:0}}
+#vgrid{display:grid;width:min(100%,340px);aspect-ratio:1}
+.sq{background:rgba(0,0,0,.12);border-radius:8px;cursor:pointer;transition:background .15s}
+.sq.active{background:var(--ac);box-shadow:0 0 14px var(--ac)}.sq.miss{background:var(--bad)}.sq.rev{outline:3px solid var(--ok)}
+#nbar{width:100%;height:8px;border-radius:8px;background:rgba(0,0,0,.1);overflow:hidden;visibility:hidden}
+#nbar i{display:block;height:100%;width:100%;background:var(--ac);transform-origin:left}
+#tq{width:100%;background:var(--glass);border:1px solid var(--bd);padding:12px;border-radius:14px;line-height:1.55;font-size:.95rem;max-height:34vh;overflow-y:auto;white-space:pre-wrap;word-break:break-word;text-align:left}
+.tc{display:inline}.ty-ok{color:var(--ok)}.ty-bad{color:var(--bad);text-decoration:underline wavy var(--bad)}.ty-cur{text-decoration:underline 2px var(--ac);background:rgba(128,128,128,.18)}
+#tarea{text-align:left;white-space:nowrap;overflow-x:auto;caret-color:var(--ac);font-size:18px}
+#tmirror{position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:-9999px;font:600 18px system-ui,-apple-system,sans-serif}
+#arena{width:100%;flex:1;min-height:280px;position:relative;background:rgba(0,0,0,.05);border:2px dashed var(--bd);border-radius:22px;overflow:hidden;touch-action:none}
+#arena .go{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:70%}
+.target{position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#ef4444 20%,#fff 20% 40%,#ef4444 40% 60%,#fff 60% 80%,#ef4444 80%);box-shadow:0 0 18px #ef4444;animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.chips{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;flex-shrink:0}
+.chips button{flex-shrink:0;padding:8px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:.78rem;white-space:nowrap}
+.chips button.on{background:var(--ac);color:#fff;border-color:transparent}
+.lb{width:100%;flex:1;overflow-y:auto;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.1);-webkit-overflow-scrolling:touch}
+.lb table{width:100%;border-collapse:collapse}.lb th,.lb td{padding:11px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);font-size:.85rem}
+.lb th{font-weight:800;color:var(--ac);font-size:.7rem;text-transform:uppercase;background:rgba(255,255,255,.08);position:sticky;top:0}
+.fb-st{font-size:11px;color:var(--ac);text-align:center;font-weight:800}
+nav{display:flex;flex-shrink:0;border-top:1px solid var(--bd);background:var(--glass)}
+nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);font-weight:800;font-size:.85rem}
+nav button.on{color:var(--ac)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:center;align-items:center;z-index:1000;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal.on{display:flex}
+.mbox{background:var(--glass);padding:26px 22px;border-radius:28px;text-align:center;width:88%;border:1px solid var(--bd);box-shadow:0 25px 60px rgba(0,0,0,.25);animation:popU .3s cubic-bezier(.175,.885,.32,1.275);display:flex;flex-direction:column;gap:10px}
+.mbox{background:var(--card)}
+@keyframes popU{from{transform:scale(.8);opacity:0}to{transform:scale(1)}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (max-height:600px){.pbox{min-height:110px}.card{padding:12px}}
+@media (min-width:520px){.app{max-height:860px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="hrow">
+    <button class="ib" onclick="goBack()" aria-label="Back">⬅</button>
+    <h1 id="title">EKA Benchmark</h1>
+    <button class="ib" id="snd" onclick="toggleSound()" aria-label="Sound">🔊</button>
+  </div>
+  <div id="hud"></div>
+</header>
+
+<div class="wrap">
+  <section id="screen-welcome" class="screen active">
+    <div style="font-size:1.9rem;font-weight:900;color:var(--ac);text-align:center;margin-top:4px">Human Benchmark</div>
+    <div class="card">
+      <input id="playerName" class="inp" placeholder="Enter Your Name" maxlength="12" autocomplete="off">
+      <div id="menu" style="display:flex;flex-direction:column;gap:8px;width:100%"></div>
+      <div class="themes" id="themes"></div>
+      <button class="btn" onclick="showLB()">🏆 LEADERBOARD</button>
+      <button class="btn ok" onclick="exportCSV()">⬇️ Download CSV Report</button>
+    </div>
+    <div id="fbst" class="fb-st">Connecting...</div>
+  </section>
+
+  <section id="screen-verbal" class="screen">
+    <p class="stat">Have you seen this word before?</p>
+    <div class="pbox"><div id="v-fb"></div><div id="v-word" class="big">WORD</div></div>
+    <div class="row">
+      <button class="btn p" style="height:72px;font-size:1.2rem" onclick="verbalChoice(false)">🆕 NEW</button>
+      <button class="btn bad" style="height:72px;font-size:1.2rem" onclick="verbalChoice(true)">👁️ SEEN</button>
+    </div>
+  </section>
+
+  <section id="screen-visual" class="screen">
+    <p class="stat" id="vmsg">Memorize the highlighted tiles</p>
+    <div id="vgrid"></div>
+  </section>
+
+  <section id="screen-number" class="screen" style="justify-content:center">
+    <div id="num-display" class="big" style="font-size:clamp(2.2rem,14vw,4.5rem);color:var(--ac);min-height:1.3em"></div>
+    <div id="nbar"><i></i></div>
+    <input id="num-input" class="inp" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="display:none;font-size:1.6rem" placeholder="Type the number">
+    <button id="num-btn" class="btn p" style="height:60px;font-size:1.2rem" onclick="numberNext()">START</button>
+  </section>
+
+  <section id="screen-typing" class="screen">
+    <div id="tq"></div>
+    <input id="tarea" class="inp" placeholder="Start typing here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <label class="stat"><input type="checkbox" id="ttol" checked> Allow forward typing after mistakes</label>
+    <p id="tstats" class="stat" style="font-size:.95rem;color:var(--tx)">WPM: 0 | Accuracy: 100% | Errors: 0</p>
+    <p id="tfb" class="stat"></p>
+    <button class="btn" onclick="finishTyping()">✅ Finish</button>
+  </section>
+
+  <section id="screen-target" class="screen">
+    <p id="tmsg" class="stat" style="font-size:1.05rem">Hit 10 targets as fast as you can!</p>
+    <div id="arena"><button class="btn p go" id="tgo" onclick="startTarget()">START</button></div>
+  </section>
+
+  <section id="screen-lb" class="screen" style="gap:10px">
+    <h2 style="font-size:1.2rem">🏆 Global Records</h2>
+    <div class="chips" id="lbTests"></div>
+    <div class="row">
+      <button class="btn" id="m-top" style="min-height:42px;font-size:.8rem" onclick="showLB(null,'top')">Top 15</button>
+      <button class="btn" id="m-recent" style="min-height:42px;font-size:.8rem" onclick="showLB(null,'recent')">Recent 60</button>
+      <button class="btn" id="m-mine" style="min-height:42px;font-size:.8rem" onclick="showLB(null,'mine')">My Scores</button>
+    </div>
+    <div class="lb"><table><thead><tr><th>Player</th><th>Score</th><th>Date</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button class="on" data-t="screen-welcome" onclick="navTo('screen-welcome')">🏠 Menu</button>
+  <button data-t="screen-lb" onclick="showLB()">🏆 Rank</button>
+</nav>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <h2 id="m-title" style="color:var(--ac)">Game Over</h2>
+    <p id="m-msg" style="font-size:1.05rem;font-weight:600"></p>
+    <button class="btn p" id="m-save" style="background:#6c5ce7" onclick="saveGlobal()">💾 Save to Global</button>
+    <button class="btn ok" onclick="closeModal();showScreen(current)">🔄 Play Again</button>
+    <button class="btn" onclick="closeModal();navTo('screen-welcome')">🏠 Menu</button>
+  </div>
+</div>
+</div>
+<div id="tmirror" aria-hidden="true"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const firebaseConfig={apiKey:"AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",authDomain:"eka-sir.firebaseapp.com",databaseURL:"https://eka-sir-default-rtdb.firebaseio.com",projectId:"eka-sir",storageBucket:"eka-sir.firebasestorage.app",messagingSenderId:"1022804634776",appId:"1:1022804634776:web:4c547efa80d625885734ed",measurementId:"G-5P543VP1EZ"};
+let db;
+try{firebase.initializeApp(firebaseConfig);db=firebase.database();$('fbst').innerText='✅ Global Online'}catch(e){$('fbst').innerText='❌ Offline Mode (scores saved on this device)'}
+
+const synth=window.speechSynthesis;
+let gameHistory=[],current='',pending=null,sound=localStorage.getItem('eka_bench_sound')!=='0';
+const TESTS={verbal:{n:'Verbal Memory',i:'🧠',u:' pts'},visual:{n:'Visual Memory',i:'👁️',u:' lvl'},number:{n:'Number Memory',i:'🔢',u:' digits'},typing:{n:'Typing Speed',i:'⌨️',u:' WPM'},target:{n:'Target Hit',i:'🎯',u:' ms',low:1}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+
+// --- Core utils ---
+function speak(text){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.8;u.pitch=.9;const m=synth.getVoices().find(v=>(v.name.includes('Male')||v.name.includes('Guy'))&&v.lang.startsWith('en'));if(m)u.voice=m;synth.speak(u)}
+let actx;
+function beep(ok){if(!sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.connect(g);g.connect(actx.destination);if(ok){o.frequency.setValueAtTime(523,t);o.frequency.exponentialRampToValueAtTime(784,t+.1)}else{o.type='sawtooth';o.frequency.setValueAtTime(150,t)}g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.01,t+.18);o.start(t);o.stop(t+.18)}catch(e){}if(!ok&&navigator.vibrate)navigator.vibrate(120)}
+function toggleSound(){sound=!sound;localStorage.setItem('eka_bench_sound',sound?'1':'0');$('snd').innerText=sound?'🔊':'🔇'}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('eka_wordguess_theme',t);document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const c={'3d-glass':'#a8edea','modern-2x2':'#fcb69f','dark-neon':'#0f172a','midnight-dark':'#020617'}[t];document.querySelector('meta[name=theme-color]').content=c}
+function hud(a){const h=$('hud');h.style.display=a?'flex':'none';h.innerHTML=a?a.map(x=>`<span class="badge">${x}</span>`).join(''):''}
+function navTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');
+  const game=id!=='screen-welcome'&&id!=='screen-lb';
+  $('nav').style.display=game?'none':'flex';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('title').innerText=game?TESTS[current].i+' '+TESTS[current].n:id==='screen-lb'?'Leaderboard':'EKA Benchmark';
+  if(!game){hud(null);clearTimers();renderMenu()}
+}
+function goBack(){if($('screen-welcome').classList.contains('active'))location.href='games.html';else navTo('screen-welcome')}
+function showScreen(id){
+  if(id==='welcome')return navTo('screen-welcome');
+  const n=$('playerName');if(!n.value.trim())n.value='Anonymous';localStorage.setItem('eka_player_name',n.value.trim());
+  current=id;navTo('screen-'+id);initTest(id)
+}
+function initTest(id){({verbal:initVerbal,visual:initVisual,number:initNumber,typing:initTyping,target:initTarget})[id]()}
+let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+
+// --- Scores / modal ---
+const getLocal=()=>{try{return JSON.parse(localStorage.getItem('eka_bench_scores')||'[]')}catch(e){return[]}};
+const numOf=s=>s.num!=null?s.num:parseFloat(s.score)||0;
+function logScore(test,display,num,msg){
+  const entry={date:new Date().toLocaleString(),ts:Date.now(),player:$('playerName').value.trim()||'Anonymous',test:TESTS[test].n,key:test,score:display,num};
+  gameHistory.push(entry);
+  const all=getLocal();all.unshift(entry);localStorage.setItem('eka_bench_scores',JSON.stringify(all.slice(0,200)));
+  pending=entry;
+  $('m-title').innerText=TESTS[test].i+' '+TESTS[test].n;$('m-msg').innerHTML=msg;
+  const sv=$('m-save');sv.style.display=(db&&num>0)?'flex':'none';sv.disabled=false;sv.innerText='💾 Save to Global';
+  $('modal').classList.add('on');
+}
+function closeModal(){$('modal').classList.remove('on')}
+function saveGlobal(){
+  if(!db||!pending)return;const b=$('m-save');b.disabled=true;b.innerText='⏳ Saving...';
+  db.ref('scores_benchmark').push({name:pending.player,test:pending.key,score:pending.num,display:pending.score,timestamp:firebase.database.ServerValue.TIMESTAMP})
+   .then(()=>{b.innerText='✅ Saved!';later(()=>{closeModal();showLB(pending.key,'recent')},700)})
+   .catch(()=>{b.innerText='❌ Error - Retry';b.disabled=false});
+}
+function bestOf(k){const l=getLocal().filter(s=>(s.key||'')===k);if(!l.length)return'';const v=l.map(numOf);return(TESTS[k].low?Math.min(...v):Math.max(...v))+TESTS[k].u}
+function renderMenu(){
+  $('menu').innerHTML=Object.entries(TESTS).map(([k,t])=>`<button class="btn tbtn" onclick="showScreen('${k}')"><span style="font-size:1.4rem">${t.i}</span> ${t.n}<small>${bestOf(k)?'Best '+bestOf(k):''}</small></button>`).join('');
+}
+function exportCSV(){
+  const rows=getLocal().length?getLocal():gameHistory;
+  let csv='Date,Player,Test,Score\n';rows.forEach(r=>csv+=[r.date,r.player,r.test,r.score].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')+'\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`benchmark_results_${Date.now()}.csv`;document.body.appendChild(a);a.click();a.remove();
+}
+
+// --- Leaderboard ---
+let lbTest='verbal',lbMode='top';
+function showLB(test,mode){
+  if(test)lbTest=test;if(mode)lbMode=mode;
+  navTo('screen-lb');
+  $('lbTests').innerHTML=Object.entries(TESTS).map(([k,t])=>`<button class="${k===lbTest?'on':''}" onclick="showLB('${k}')">${t.i} ${t.n}</button>`).join('');
+  ['top','recent','mine'].forEach(m=>$('m-'+m).style.opacity=m===lbMode?'1':'.6');
+  const body=$('lbBody'),T=TESTS[lbTest],low=T.low;
+  const row=r=>`<tr><td><b>${esc(r.name||r.player||'Anonymous')}</b></td><td style="font-weight:800;color:var(--ac)">${esc(r.display||r.score)}</td><td style="font-size:.75rem;opacity:.7">${r.ts?new Date(r.ts).toLocaleDateString():'N/A'}</td></tr>`;
+  const sortBest=(a,b)=>low?numOf(a)-numOf(b):numOf(b)-numOf(a);
+  const paint=l=>body.innerHTML=l.length?l.map(row).join(''):'<tr><td colspan="3" style="text-align:center">No records yet.</td></tr>';
+  if(lbMode==='mine'){return paint(getLocal().filter(s=>s.key===lbTest).sort(sortBest).slice(0,15))}
+  if(!db){body.innerHTML='<tr><td colspan="3" style="text-align:center">Server Offline - try "My Scores"</td></tr>';return}
+  body.innerHTML='<tr><td colspan="3" style="text-align:center">Syncing...</td></tr>';
+  const asked=lbTest+lbMode;
+  db.ref('scores_benchmark').orderByChild('test').equalTo(lbTest).once('value',snap=>{
+    if(asked!==lbTest+lbMode)return;
+    let l=[];snap.forEach(c=>{const d=c.val();d.ts=d.timestamp;l.push(d)});
+    l=lbMode==='top'?l.map(d=>({...d,num:d.score})).sort(sortBest).slice(0,15):l.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,60);
+    paint(l)
+  },()=>{body.innerHTML='<tr><td colspan="3" style="text-align:center">Could not load.</td></tr>'});
+}
+
+// --- Verbal ---
+const class10Dictionary = {
+            science: `absorb, access, acidity, action, active, adapt, aerobic, algae, algebra, alloy, alternate, amplitude, analysis, anatomy, annual, anomaly, antibiotic, antibody, antigen, artery, atomize, atomic, biology, biosphere, catalyst, cellular, chemistry, chlorophyll, chromosome, circuit, climate, coherent, combustion, compound, conduction, conductor, conserve, constant, consumer, context, continuous, contrast, convection, coordinate, corrosion, current, dataset, decay, decimal, derive, derivative, diffusion, digital, dimension, distance, division, ecosystem, electron, element, embryo, energy, enzyme, equilibrium, equation, erosion, estimate, ethical, evolution, experiment, external, factor, feedback, field, filter, finite, formula, friction, function, galaxy, gene, general, genetic, geology, germinate, gradient, gravity, habitat, hormone, hydrant, hydrogen, identity, immune, impact, impulse, inorganic, integer, interact, interval, inventory, ionize, isotope, kinetic, kilogram, kilometer, laboratory, larva, layer, lecture, lens, lifeform, lightyear, linear, liquid, magnet, mass, matrix, matter, medium, membrane, metric, microbe, microscope, mineral, molecule, motion, mutation, natural, nucleus, organic, organism, outbreak, particle, pathway, pendulum, period, peripheral, phase, photon, physiology, planet, plasma, plate, polymer, positive, potential, predator, pressure, prism, protein, proton, quantum, radical, range, ratio, reactant, receptor, recycle, region, relative, renewable, replicate, respiration, response, restore, retina, sample, scalar, seismic, sensor, sequence, shelter, signal, skeleton, solute, solvent, source, species, specific, spectrum, specimen, stable, static, stimulus, strategy, structure, substance, substrate, submarine, substitute, surface, surgical, survey, system, tectonic, telescope, theory, thermal, tissue, toxin, transfer, transit, transport, turbulent, ultraviolet, uniform, universe, variable, vector, velocity, vendor, version, vertical, vessel, vitamin, volume, weather, weight, wound`.split(',').map(w => w.trim().toUpperCase()),
+            maths: `absent, acute, adding, adapt, algebra, alike, angle, annual, answer, area, array, aspect, assess, assign, assist, assume, average, axis, basis, binary, block, border, bracket, calendar, calorie, central, circle, class, cluster, column, common, compare, complex, concept, confirm, connect, constant, construct, contact, context, control, convert, coordinate, correct, count, course, create, cross, curved, decimal, degree, delete, derive, design, detail, differ, digit, direct, divide, domain, double, drawn, element, emerge, employ, enable, energy, ensure, equal, equate, equation, error, essay, estimate, ethical, evolve, expand, explain, extend, factor, feature, figure, finite, formula, format, found, fraction, function, future, general, goal, grade, graph, group, growth, guide, half, hertz, hidden, holder, height, image, imply, include, index, infer, input, insert, integer, interact, interval, invert, invest, invoice, involve, isolate, issue, item, join, judge, key, label, layer, learn, length, level, linear, list, locate, logic, lower, major, matrix, measure, method, micro, minus, model, modern, modify, module, monitor, motive, multiply, narrow, natural, negate, normal, note, number, object, obtain, occupy, occur, oddity, offer, omit, operator, order, origin, output, panel, parallel, parent, party, percent, period, permit, person, phase, phone, piece, pivot, place, plane, point, polar, power, prefer, prime, print, price, prime, process, profile, program, proof, proper, prove, ratio, rational, reach, react, recall, record, relate, remain, remove, repeat, report, represent, require, reserve, resist, result, review, revise, rigid, root, rotate, rule, sample, scale, scalar, scheme, school, search, series, shift, sign, signal, similar, simple, singular, size, slope, social, solve, source, space, speed, sphere, stable, stand, start, state, static, steep, step, stereo, store, stream, string, subset, sum, survey, symbol, system, table, target, teach, term, test, theory, theme, thickness, time, total, toward, trace, track, trade, train, transform, transmit, travel, trend, trial, truth, typical, union, unit, update, upper, value, vector, verify, version, visual, volume, width, whole, yield`.split(',').map(w => w.trim().toUpperCase()),
+            social: `abroad, adapt, adjust, admit, adult, agenda, agency, agree, aid, aim, alcohol, allege, alliance, allow, alter, analysis, analyst, annual, appeal, appear, apply, argue, aspect, assess, assign, assist, assume, athlete, attack, attempt, attend, attract, author, available, average, aware, behalf, behave, belief, belong, benefit, besides, bias, border, borrow, budget, bureau, capital, capture, carbon, career, category, cause, celebrate, census, central, centre, certain, challenge, channel, chapter, chart, citizen, civil, claim, class, climate, cluster, colleague, combine, comfort, command, comment, commit, common, community, compare, compete, complex, concept, concern, conclude, conduct, confirm, connect, consent, consist, constant, consult, contact, contain, context, continue, contrast, contribute, control, convert, convince, cooperate, coordinate, corporate, correct, council, counsel, create, credit, culture, current, cycle, data, debate, decade, defend, define, degree, demand, democracy, demonstrate, deny, depend, deposit, derive, design, desire, detail, detect, device, devote, differ, difficult, dimension, direction, director, disagree, display, disaster, discuss, disease, dismiss, dispute, district, diverse, domestic, dominate, donate, drama, dream, dress, driving, drought, economic, educate, effect, effort, election, elite, email, empire, employ, energy, enforce, engage, engine, enhance, enjoy, ensure, enter, entire, equity, escape, estate, ethnic, evaluate, event, evolve, examine, exceed, excite, exclude, excuse, expand, expect, expert, explain, explore, export, expose, express, extend, external, factor, faculty, failure, family, famous, farmer, fashion, feature, federal, female, festival, fiction, finance, finish, firm, focus, follow, force, foreign, formal, format, former, formula, fortune, forward, found, freedom, frustrate, function, fundamental, future, gender, general, generate, gesture, global, goal, graduate, grammar, grant, grasp, gravity, govern, graphic, growth, guarantee, guide, habit, hands, health, height, heritage, hidden, hire, historic, history, hobby, honest, honor, horse, hotel, housing, humane, human, hundred, hunger, hunter, hybrid, identify, ignore, illegal, illness, image, impact, imply, import, impose, improve, include, income, increase, index, indicate, individual, induce, influence, informal, ingredient, inhabit, inherit, initial, injure, innovate, input, insert, inspect, inspire, install, instant, institute, instruct, insurance, intend, interact, interest, interior, internal, international, internet, interpret, interview, interval, intervene, invest, involve, issue, item, journal, judge, justify, keen, key, labour, landscape, language, launch, leader, league, legacy, legal, legend, leisure, length, lesson, letter, level, liberal, library, license, likely, limited, literary, local, locate, logic, maintain, major, manipulate, manual, margin, market, marriage, match, maximum, media, medical, medium, meeting, mental, method, migrant, military, minimize, minimum, minister, ministry, minor, mobile, model, modify, monitor, moral, motive, movement, multiple, mutual, native, negative, network, neutral, nevertheless, notion, nuclear, objective, obtain, obvious, occupy, occur, offer, officer, official, option, oral, order, organize, outcome, outdoor, outline, output, overall, overcome, overseas, panel, paradigm, parliament, partner, passive, patient, pattern, payment, peak, peer, percent, perform, period, permit, person, persuade, phase, phone, photo, phrase, physics, picnic, picture, piece, pillar, pilot, planet, plastic, please, plenty, plot, pocket, police, policy, polish, polite, popular, portion, portray, possess, possible, postage, poster, potato, pound, power, praise, prayer, preach, prefer, premier, present, press, pretend, prevent, pretty, price, pride, prime, prince, prison, private, privilege, probe, problem, process, produce, product, profile, profit, project, promise, promote, prompt, proof, proper, propose, prospect, protect, protest, psychology, public, publish, purchase, pursue, quality, quarter, range, rather, reader, reality, reason, recall, receive, recent, record, recover, reduce, refer, reflect, reform, refuse, regard, region, register, regulate, reject, relate, release, relevant, reliable, religious, rely, remain, remark, remove, renew, repair, repeat, replace, reply, report, request, require, research, reserve, resident, resort, resource, respond, restore, restrict, result, retain, retire, return, reveal, review, revise, reward, rhythm, route, rural, salary, sample, satisfy, scale, scheme, school, science, season, section, sector, secure, seek, select, senior, sense, series, serious, serve, service, session, settle, several, sexual, shadow, shelter, shift, similar, simple, single, site, situation, size, sketch, skill, skin, skirt, slice, slide, slight, slope, smart, smell, smile, smoke, smooth, social, society, sodium, solar, soldier, solid, solution, solve, some, source, space, spare, speak, special, species, speech, speed, sponsor, stable, staff, stage, standard, state, station, status, steady, steam, steel, steep, stem, step, stereo, stick, still, stock, stomach, stone, store, storm, story, straight, strange, strategy, stream, street, stress, stretch, strike, string, strip, strong, structure, studio, study, submit, succeed, sudden, suffer, suggest, sum, summary, supply, support, suppose, surface, survey, sustain, symbol, system`.split(',').map(w => w.trim().toUpperCase()),
+            pakistan: `academy, alliance, anthem, assets, audit, author, axis, balance, border, budget, bureau, capital, carbon, caste, census, charter, chemical, climate, colony, congress, connect, consent, consist, contact, contract, control, country, council, culture, current, customs, debate, decline, defend, degree, demand, democracy, derive, design, detail, develop, device, digital, disaster, discuss, district, divide, domestic, economy, educate, election, element, emotion, energy, enforce, engage, enhance, ensure, environment, error, escape, ethnic, evaluate, event, exhibit, export, expose, extend, factor, failure, family, federal, finance, foreign, formal, force, formula, forward, freedom, gender, general, govern, graduate, heritage, history, hospital, housing, illegal, impact, import, income, indicate, industry, inform, inherit, initial, injury, inspect, install, instant, institute, interest, interior, internal, internet, interpret, interview, invest, involve, issue, journal, justice, labour, language, leader, legal, liberal, license, likely, limited, majority, market, minister, minority, mobile, modern, monitor, motive, movement, mutual, native, natural, network, neutral, nuclear, object, occupy, occur, officer, official, option, outcome, output, overall, owner, package, palace, panel, parent, partner, party, passenger, patient, peace, percent, period, person, phase, phone, photo, physical, policy, political, popular, positive, poverty, primary, principle, private, probability, process, produce, product, project, promote, proper, protect, protest, public, publish, purpose, pursue, qualify, quarter, range, reason, recall, receive, recent, reflect, reform, refuse, regard, region, register, relate, release, remain, remove, report, require, research, reserve, respond, restore, restrict, result, retain, retire, return, reveal, review, reward, rural, salary, sample, satisfy, science, secure, select, senior, sense, series, service, session, settle, sexual, shelter, shift, similar, single, site, social, society, source, speech, sport, staff, stage, standard, state, status, strategy, stream, stress, structure, study, submit, success, sudden, suffer, supply, support, suppose, surface, survey, sustain, symbol, system`.split(',').map(w => w.trim().toUpperCase()),
+            general: `academy, accept, access, accident, achieve, acquire, action, active, adapt, address, adjust, admire, adopt, adult, advance, advice, agency, agenda, agree, aim, airline, alcohol, alike, allow, almost, amount, analysis, angle, annual, answer, appeal, appear, apply, argue, aspect, assess, assist, assume, athlete, attack, attempt, attend, attract, author, average, avoid, award, aware, background, balance, behave, belief, belong, benefit, besides, beyond, biology, border, borrow, budget, camera, capital, capture, career, category, cause, central, certain, challenge, channel, chapter, chart, citizen, civil, claim, class, climate, college, command, comment, common, company, compare, compete, complex, concept, concern, concert, conduct, confirm, connect, consist, constant, contact, contest, context, continue, contract, contrast, control, convert, correct, council, couple, course, create, credit, culture, current, custom, damage, danger, debate, decade, declare, decline, define, degree, demand, depend, derive, design, desire, detail, detect, device, differ, digital, direct, discuss, disease, display, distance, distinct, district, diverse, document, domestic, economy, edit, educate, effect, effort, either, element, emotion, employ, enable, engage, engine, enhance, enjoy, ensure, enter, entire, escape, estate, ethnic, evaluate, event, evolve, examine, exceed, excite, exclude, excuse, expand, expect, expert, explain, explore, extend, factor, failure, family, famous, farmer, fashion, feature, federal, female, finance, finish, focus, follow, foreign, formal, format, former, formula, forward, found, freedom, future, gallery, garden, general, gender, gentle, genuine, global, govern, graduate, graphic, growth, habit, health, heritage, hidden, history, holiday, honest, honor, human, identify, ignore, illegal, image, impact, improve, include, income, index, indicate, industry, inherit, initial, injury, inspect, inspire, install, intend, interact, interest, interior, internal, internet, interpret, interview, invest, involve, issue, journal, judge, justice, labour, landscape, language, leader, legal, legend, leisure, length, lesson, letter, level, likely, limit, linear, listen, little, local, locate, logic, maintain, major, manage, manual, market, marry, material, mature, maximum, meaning, measure, medical, medium, mental, mention, metal, method, middle, military, minimum, minister, minor, mobile, model, modern, moment, money, moral, motive, movement, multiple, native, nature, network, neutral, objective, obtain, obvious, occur, office, often, online, opinion, oppose, option, order, organ, origin, outcome, overall, package, paint, panel, parent, party, passion, patient, pattern, peace, people, percent, perfect, period, permit, person, phase, phone, photo, phrase, physical, picture, piece, place, planet, plastic, please, plenty, point, police, policy, popular, portion, portrait, position, positive, possess, possible, post, power, practice, praise, predict, prefer, prepare, present, press, prevent, price, pride, primary, principle, print, private, problem, process, product, profile, profit, program, project, promise, promote, proper, protect, protest, provide, public, publish, purpose, pursue, quality, quarter, question, quick, quiet, radio, raise, range, rapid, rather, react, reader, ready, reason, recall, receive, recent, record, reduce, refer, reflect, reform, refuse, regard, region, register, regular, relate, relax, release, rely, remain, remark, remote, remove, repeat, report, require, research, reserve, respond, result, retain, retire, return, reveal, review, reward, rhythm, right, rigid, risk, role, room, route, rough, round, royal, rubber, rural, salary, sample, satisfy, scale, scene, school, science, screen, search, season, second, secure, seek, select, senior, sense, series, serious, service, session, settle, several, shadow, shape, share, sharp, sheet, shelf, shelter, shift, shine, shop, short, should, signal, similar, simple, single, site, situation, size, sketch, skill, smart, smile, smoke, social, society, source, space, speak, special, speech, speed, sponsor, stable, staff, stage, stand, standard, state, station, status, steep, still, stock, story, straight, strange, strategy, stream, street, stress, string, strong, structure, study, submit, sudden, suffer, suggest, supply, support, suppose, surface, survey, sustain, symbol, system`.split(',').map(w => w.trim().toUpperCase()),
+        };
+const class10Words=[...new Set([...class10Dictionary.science,...class10Dictionary.maths,...class10Dictionary.social,...class10Dictionary.pakistan,...class10Dictionary.general])];
+let vWords=class10Words.filter(w=>w.length>=5&&w.length<=15);
+let vSeen=[],vCurrent='',vScore=0,vLives=5,vQueue=[],cOk=0,cBad=0,vBusy=false;
+function vHud(){hud(['❤️ '+vLives,'🌟 '+vScore])}
+function initVerbal(){vSeen=[];vScore=0;vLives=5;vQueue=[];cOk=0;cBad=0;vBusy=false;vHud();vNextWord()}
+function vNextWord(){
+  if(!vQueue.length){
+    const round=Math.floor(vSeen.length/4)+1,numNew=rnd(3)+3,numRep=Math.min(round*2,vSeen.length);
+    for(let i=0;i<numNew;i++){let w;do{w=vWords[rnd(vWords.length)]}while(vSeen.includes(w)||vQueue.some(q=>q.word===w));vQueue.push({word:w,isNew:true})}
+    for(let i=0;i<numRep;i++)vQueue.push({word:vSeen[rnd(vSeen.length)],isNew:false});
+    vQueue.sort(()=>Math.random()-.5);
+  }
+  vCurrent=vQueue.shift().word;
+  const el=$('v-word');el.classList.remove('word-enter');void el.offsetWidth;el.innerText=vCurrent;el.classList.add('word-enter');vBusy=false;
+}
+function verbalChoice(clickedSeen){
+  if(vBusy)return;vBusy=true;
+  const seen=vSeen.includes(vCurrent),ok=clickedSeen===seen;
+  if(ok){vScore+=10;if(!seen)vSeen.push(vCurrent);cOk++;cBad=0;beep(true)}else{vLives--;cBad++;cOk=0;beep(false);const p=document.querySelector('#screen-verbal .pbox');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+  vHud();
+  const fb=$('v-fb');let show=false;
+  if(cOk>=5){fb.innerHTML='👍';createConfetti();show=true;cOk=0}
+  else if(cBad>=3){fb.innerHTML='😢';show=true;cBad=0}
+  else if(!ok){fb.innerHTML='😬';show=true}
+  const next=()=>{if(vLives<=0)logScore('verbal',vScore+' pts',vScore,`Game Over!<br>Score: <b>${vScore}</b>`);else vNextWord()};
+  if(show){fb.style.opacity='1';fb.classList.remove('feedback-show');void fb.offsetWidth;fb.classList.add('feedback-show');later(()=>{fb.style.opacity='0';fb.classList.remove('feedback-show');next()},1500)}else next();
+}
+function createConfetti(){
+  const cols=['#00d2ff','#3a7bd5','#10b981','#f59e0b','#ef4444','#ec4899'],em=['👍','😊','🎉','🌟','✨'];
+  for(let i=0;i<30;i++){const s=document.createElement('div');Object.assign(s.style,{position:'fixed',width:'4px',height:'15px',background:cols[rnd(6)],left:(25+Math.random()*50)+'vw',top:'-20px',zIndex:200,borderRadius:'2px',pointerEvents:'none'});s.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${Math.random()*25+10}vh) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1500,easing:'ease-out'});document.body.appendChild(s);setTimeout(()=>s.remove(),1500)}
+  for(let i=0;i<12;i++){const e=document.createElement('div');e.innerText=em[rnd(5)];Object.assign(e.style,{position:'fixed',fontSize:'2rem',zIndex:201,pointerEvents:'none',bottom:'-50px',left:(Math.random()>.5?10+Math.random()*20:70+Math.random()*15)+'vw'});const d=2000+Math.random()*1500;e.animate([{transform:'translateY(0) scale(.2)',opacity:0},{transform:'translateY(-40vh) scale(1.5) rotate(15deg)',opacity:1,offset:.3},{transform:'translateY(-100vh) scale(1.2) rotate(-15deg)',opacity:0}],{duration:d,easing:'ease-in-out'});document.body.appendChild(e);setTimeout(()=>e.remove(),d)}
+}
+
+// --- Visual ---
+let visLvl=1,visSeq=[],visInput=[],visLock=true;
+function initVisual(){visLvl=1;visStartLvl()}
+function visStartLvl(){
+  const grid=$('vgrid'),size=visLvl+2;
+  grid.style.gridTemplateColumns=`repeat(${size},1fr)`;grid.style.gap=(size>6?4:8)+'px';grid.innerHTML='';
+  visSeq=[];visInput=[];visLock=true;hud(['Level '+visLvl,size+'×'+size]);$('vmsg').innerText='Memorize the highlighted tiles';
+  for(let i=0;i<size*size;i++){const sq=document.createElement('div');sq.className='sq';sq.dataset.id=i;sq.onpointerdown=()=>visClick(sq);grid.appendChild(sq)}
+  const tiles=[...grid.children].sort(()=>.5-Math.random()).slice(0,size);
+  tiles.forEach(t=>{t.classList.add('active');visSeq.push(t.dataset.id)});
+  later(()=>{tiles.forEach(t=>t.classList.remove('active'));visLock=false;$('vmsg').innerText='Tap the tiles you saw'},1000);
+}
+function visClick(el){
+  if(visLock||el.classList.contains('active'))return;
+  const id=el.dataset.id;
+  if(visSeq.includes(id)){
+    el.classList.add('active');visInput.push(id);beep(true);
+    if(visInput.length===visSeq.length){visLock=true;visLvl++;later(visStartLvl,500)}
+  }else{
+    visLock=true;beep(false);el.classList.add('miss');
+    document.querySelectorAll('.sq').forEach(s=>{if(visSeq.includes(s.dataset.id)&&!s.classList.contains('active'))s.classList.add('rev')});
+    later(()=>logScore('visual',visLvl+' lvl',visLvl,`Wrong tile!<br>Level reached: <b>${visLvl}</b>`),900);
+  }
+}
+
+// --- Number ---
+let nDigits=3,nCur='';
+function initNumber(){nDigits=3;$('num-btn').innerText='START';$('num-btn').style.display='block';$('num-display').innerText='';$('num-input').style.display='none';$('nbar').style.visibility='hidden';hud(['Digits '+nDigits])}
+function numberNext(){
+  const btn=$('num-btn'),disp=$('num-display'),inp=$('num-input');
+  if(btn.innerText==='SUBMIT'){
+    if(inp.value===nCur){nDigits++;btn.innerText='NEXT';disp.innerText='Correct! ✅';beep(true);hud(['Digits '+nDigits])}
+    else{inp.blur();beep(false);logScore('number',nDigits+' digits',nDigits,`Wrong!<br>It was: <b>${nCur}</b>`)}
+    inp.style.display='none';
+  }else{
+    nCur='';for(let i=0;i<nDigits;i++)nCur+=rnd(10);
+    disp.innerText=nCur;btn.style.display='none';inp.style.display='none';
+    const bar=$('nbar'),fill=bar.firstElementChild,ms=nDigits*800;
+    bar.style.visibility='visible';fill.style.transition='none';fill.style.transform='scaleX(1)';void fill.offsetWidth;fill.style.transition=`transform ${ms}ms linear`;fill.style.transform='scaleX(0)';
+    later(()=>{disp.innerText='';bar.style.visibility='hidden';inp.style.display='block';inp.value='';btn.style.display='block';btn.innerText='SUBMIT';inp.focus()},ms);
+  }
+}
+$('num-input').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,''));
+$('num-input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();numberNext()}});
+
+// --- Typing ---
+const typingParagraphs=[
+"Success is not final, failure is not fatal: It is the courage to continue that counts. Believe in yourself and all that you are. Know that there is something inside you that is greater than any obstacle. Dream big, work hard, and never give up on your aspirations.",
+"Once upon a time, in a quiet village, lived a young boy named Tim who dreamed of adventure. Every day he watched the birds fly and wished he could soar. One day, he found an old map in the attic that led to a hidden treasure. With courage and determination, he followed the path and discovered not gold, but wisdom and friendship.",
+"The only way to do great work is to love what you do. If you haven't found it yet, keep looking. Don't settle. As with all matters of the heart, you'll know when you find it. Passion drives excellence, and excellence leads to fulfillment. Stay committed to your journey of self-discovery and growth.",
+"Education is the most powerful weapon which you can use to change the world. Knowledge opens doors to opportunities that were once unimaginable. Invest in learning, for it compounds over time like interest in a bank. Embrace curiosity, ask questions, and never stop expanding your mind and understanding of the world around you.",
+"In the midst of winter, I found there was, within me, an invincible summer. Challenges may surround us, but inner strength prevails. Resilience is built through adversity, and hope is the anchor that keeps us steady. Remember that every storm eventually passes, revealing clearer skies and new possibilities ahead."];
+let typeStart,typeQuote='',typeErrors=0,typeCharsTyped=0,tDone=false;
+function initTyping(){
+  typeStart=null;typeErrors=0;typeCharsTyped=0;tDone=false;
+  typeQuote=typingParagraphs[rnd(typingParagraphs.length)];
+  const q=$('tq');q.innerHTML='';q.scrollTop=0;
+  [...typeQuote].forEach((c,i)=>{const s=document.createElement('span');s.className='tc';s.id='qc'+i;s.textContent=c;q.appendChild(s)});
+  const inp=$('tarea');inp.value='';
+  $('tstats').innerText='WPM: 0 | Accuracy: 100% | Errors: 0';$('tfb').innerText='Start typing to see live color feedback and continue after any mistake.';
+  hud(['⌨️ '+typeQuote.split(' ').length+' words','⏱️ ready']);
+  inp.oninput=()=>{if(!typeStart)typeStart=Date.now();updateTypingVisual(inp.value);updateTypingScroll(inp);if(inp.value.length>=typeQuote.length)finishTyping()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();finishTyping()}};
+  later(()=>inp.focus(),100);
+}
+function updateTypingVisual(typed){
+  const tol=$('ttol').checked,ch=typeQuote;let m=0,err=0;
+  for(let i=0;i<ch.length;i++){
+    const s=$('qc'+i),t=typed[i];s.className='tc';
+    if(!t)continue;
+    if(t===ch[i]){s.classList.add('ty-ok');m++}else{s.classList.add('ty-bad');err++}
+  }
+  const ci=Math.min(typed.length,ch.length-1),cur=$('qc'+ci);cur.classList.add('ty-cur');
+  const box=$('tq');box.scrollTop=cur.offsetTop-box.clientHeight/2;
+  typeErrors=err+Math.max(0,typed.length-ch.length);typeCharsTyped=typed.length;
+  const el=typeStart?Math.max((Date.now()-typeStart)/60000,.01):.01,wpm=Math.round(typeCharsTyped/5/el),acc=Math.max(0,Math.round(m/ch.length*100));
+  $('tstats').innerText=`WPM: ${wpm} | Accuracy: ${acc}% | Errors: ${typeErrors}`;
+  hud(['⌨️ '+wpm+' WPM','🎯 '+acc+'%']);
+  $('tfb').innerText=tol?'Forward typing is enabled: keep going, later words are still counted correctly.':'Strict mode: exact characters are highlighted.';
+}
+function updateTypingScroll(input){const m=$('tmirror');m.textContent=input.value.slice(0,input.selectionStart)||'\u200b';input.scrollLeft=Math.max(0,m.getBoundingClientRect().width-input.clientWidth*.45)}
+function finishTyping(){
+  if(!typeStart||tDone)return;tDone=true;
+  const typed=$('tarea').value,el=Math.max((Date.now()-typeStart)/60000,.01);
+  const good=[...typeQuote].reduce((n,c,i)=>n+(typed[i]===c?1:0),0);
+  const acc=Math.round(good/typeQuote.length*100),wpm=Math.round(Math.max(typed.length,typeQuote.length)/5/el);
+  $('tarea').blur();typeStart=null;
+  logScore('typing',`${wpm} WPM (${acc}% acc)`,wpm,`Finish!<br>WPM: <b>${wpm}</b> | Accuracy: <b>${acc}%</b> | Errors: <b>${typeErrors}</b>`);
+}
+
+// --- Target ---
+let targetsHit=0,targetStart=0;
+function initTarget(){targetsHit=0;$('arena').querySelectorAll('.target').forEach(t=>t.remove());$('tgo').style.display='block';$('tmsg').innerText='Hit 10 targets as fast as you can!';hud(['Hits 0/10'])}
+function startTarget(){targetsHit=0;targetStart=Date.now();$('tgo').style.display='none';$('tmsg').innerText='Hit the target!';hud(['Hits 0/10']);spawnTarget()}
+function spawnTarget(){
+  const ar=$('arena');ar.querySelectorAll('.target').forEach(t=>t.remove());
+  const t=document.createElement('div');t.className='target';
+  t.style.left=Math.random()*(ar.clientWidth-64)+'px';t.style.top=Math.random()*(ar.clientHeight-64)+'px';
+  t.onpointerdown=e=>{
+    e.preventDefault();targetsHit++;beep(true);hud([`Hits ${targetsHit}/10`]);
+    if(targetsHit>=10){const ms=Date.now()-targetStart;t.remove();logScore('target',ms+' ms',ms,`Time: <b>${ms} ms</b>`)}else spawnTarget();
+  };
+  ar.appendChild(t);
+}
+
+// --- Init ---
+window.onload=()=>{
+  const n=localStorage.getItem('eka_player_name');if(n)$('playerName').value=n;
+  $('themes').innerHTML=[['3d-glass','3D Glass'],['modern-2x2','Modern'],['dark-neon','Neon'],['midnight-dark','Midnight']].map(([k,l])=>`<button data-t="${k}" onclick="setTheme('${k}')">${l}</button>`).join('');
+  setTheme(localStorage.getItem('eka_wordguess_theme')||'3d-glass');
+  $('snd').innerText=sound?'🔊':'🔇';renderMenu();
+};
+if(synth)synth.onvoiceschanged=()=>synth.getVoices();
+</script>
+</body>
+</html>

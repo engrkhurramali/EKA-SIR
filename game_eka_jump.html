@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="3d-glass">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#a8edea">
+<title>EKA JUMP – Vector Mission</title>
+<style>
+:root,[data-theme="3d-glass"]{--bg:linear-gradient(135deg,#a8edea,#b5f0e0 50%,#88d8c0);--glass:rgba(255,255,255,.32);--bd:rgba(255,255,255,.65);--sh:0 8px 32px rgba(0,70,60,.12);--tx:#004d40;--sub:#00695c;--ac:#00897b;--bad:#ff6b6b;--ok:#00b894;--card:rgba(255,255,255,.7);--amb:#d97706}
+[data-theme="modern-2x2"]{--bg:linear-gradient(135deg,#ffecd2,#fcb69f);--glass:rgba(255,255,255,.6);--bd:rgba(255,255,255,.9);--tx:#44403c;--sub:#78716c;--ac:#fb923c;--bad:#ef4444;--ok:#22c55e;--card:rgba(255,255,255,.7);--amb:#b45309}
+[data-theme="dark-neon"]{--bg:linear-gradient(135deg,#0f172a,#1e293b);--glass:rgba(30,41,59,.8);--bd:rgba(148,163,184,.3);--tx:#f1f5f9;--sub:#94a3b8;--ac:#60a5fa;--bad:#f43f5e;--ok:#34d399;--card:rgba(51,65,85,.95);--amb:#fbbf24}
+[data-theme="midnight-dark"]{--bg:linear-gradient(135deg,#020617,#0f172a);--glass:rgba(15,23,42,.9);--bd:rgba(255,255,255,.15);--tx:#f1f5f9;--sub:#94a3b8;--ac:#38bdf8;--bad:#ef4444;--ok:#22c55e;--card:rgba(30,41,59,.95);--amb:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);background-size:100% 200%;animation:bgF 20s ease infinite;color:var(--tx);height:100vh;height:100dvh;width:100vw;display:flex;justify-content:center;align-items:center;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@keyframes bgF{0%,100%{background-position:0 0}50%{background-position:0 100%}}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{width:100vw;max-width:480px;height:100%;display:flex;flex-direction:column;background:rgba(255,255,255,.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.15);border:1px solid var(--bd);position:relative;overflow:hidden}
+header{padding:10px 12px;flex-shrink:0;border-bottom:1px solid var(--bd);background:linear-gradient(rgba(255,255,255,.2),transparent)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:1.15rem;font-weight:800;text-align:center;flex:1}
+.ib{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.3);border:1px solid var(--bd);color:var(--tx);font-size:1rem;flex-shrink:0}
+.wrap{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:12px;display:none;flex-direction:column;gap:10px;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:sIn .3s ease}
+.screen.active{display:flex}
+@keyframes sIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:var(--glass);border:1px solid var(--bd);border-radius:20px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.inp{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:rgba(255,255,255,.3);color:var(--tx);font-size:16px;outline:none;text-align:center;font-weight:700;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.inp:focus{border-color:var(--ac)}
+.btn{min-height:50px;width:100%;padding:0 18px;font-size:1rem;font-weight:700;border-radius:14px;background:var(--card);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.08);border:1px solid var(--bd);transition:transform .15s}
+.btn.p{background:var(--ac);color:#fff;border:none}.btn.ok{background:var(--ok);color:#fff;border:none}
+.btn:active{transform:scale(.97);filter:brightness(.92)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;width:100%}.row>*{flex:1}
+.lbl{font-size:10px;color:var(--sub);font-weight:800;letter-spacing:.06em}
+.big{font-size:1.5rem;font-weight:900;line-height:1.1}
+.mini{background:var(--glass);border:1px solid var(--bd);border-radius:14px;padding:6px 8px;text-align:center;min-width:0}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.themes button{padding:9px 2px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:.72rem}
+.themes button.on{background:var(--ac);color:#fff;border-color:transparent}
+.opts{display:flex;gap:10px;justify-content:center}
+.opt{width:54px;height:54px;border-radius:14px;background:var(--card);border:2px solid var(--bd);font-size:1.4rem;font-weight:900}
+.opt.sel{background:var(--ac);color:#fff;border-color:transparent}
+.logo{font-size:2.6rem;font-weight:900;letter-spacing:-.03em;color:var(--ac);text-align:center;line-height:1}
+.how{font-size:.8rem;color:var(--sub);line-height:1.55;text-align:left;width:100%}
+/* HUD */
+.hud{display:flex;gap:8px;width:100%;align-items:stretch}
+.hud .tm{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.bar{height:9px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden}
+#timerBar{height:100%;width:100%;background:var(--ac);transition:width 1s linear,background .3s}
+#timerBar.low{background:var(--bad)}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.read .big{font-size:1.9rem}
+/* Number line */
+.stage{position:relative;flex:1;display:flex;align-items:center;width:100%;padding:0 20px;min-height:200px}
+#line{position:relative;width:100%;height:54px;margin:64px 0 62px;background:rgba(0,0,0,.2);border:2px solid var(--bd);border-radius:99px}
+#line.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tick{position:absolute;top:50%;transform:translate(-50%,-50%);width:1px;background:var(--sub);opacity:.4;height:12px}
+.tick.maj{height:28px;opacity:.7}.tick.zero{background:var(--amb);width:2px;height:38px;opacity:1}
+.tl{position:absolute;top:calc(100% + 6px);transform:translateX(-50%);font:900 11px ui-monospace,Menlo,monospace;color:var(--sub)}
+#zone{position:absolute;top:0;bottom:0;width:4%;transform:translateX(-50%);background:rgba(16,185,129,.3);border:1px solid var(--ok);border-radius:10px;box-shadow:0 0 14px var(--ok);animation:pulse 1.2s infinite;transition:left .4s}
+@keyframes pulse{50%{background:rgba(16,185,129,.55)}}
+#beam{position:absolute;top:-22px;bottom:-10px;width:0;border-left:2px dashed var(--ok);transform:translateX(-1px);transition:left .4s;pointer-events:none}
+#pin{position:absolute;top:-70px;transform:translateX(-50%);transition:left .4s;background:var(--ok);color:#04120c;border-radius:10px;padding:3px 10px;font-weight:900;font-size:1.1rem;white-space:nowrap;z-index:5}
+#pin::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:var(--ok)}
+#gap{position:absolute;top:calc(50% - 5px);height:10px;border-radius:99px;transition:left .4s,width .4s,background .4s;opacity:.85;z-index:1}
+#gapLbl{position:absolute;top:calc(100% + 26px);transform:translateX(-50%);font-weight:800;font-size:13px;white-space:nowrap;transition:left .4s}
+#hopper,#ghost{position:absolute;top:50%;font-size:2.4rem;z-index:10;transform:translate(-50%,-88%) scaleX(var(--dir,-1));transition:left .4s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 0 8px var(--ac));pointer-events:none}
+#ghost{opacity:0;filter:grayscale(1);z-index:4;transition:left .15s,opacity .15s}#ghost.on{opacity:.45}
+#ghostLbl{position:absolute;top:-24px;transform:translateX(-50%);font-weight:900;font-size:12px;color:var(--amb);opacity:0;transition:left .15s,opacity .15s;white-space:nowrap;z-index:12}
+#hopper.hop{animation:hop .4s ease-out}@keyframes hop{50%{transform:translate(-50%,-150%) scaleX(var(--dir,-1)) scale(1.15)}}
+#hint{position:absolute;top:0;left:0;right:0;text-align:center;color:var(--sub);font-size:11px;font-weight:600}
+/* Vector buttons */
+.vecs{display:grid;gap:6px;width:100%}
+.vec{position:relative;height:72px;background:var(--card);border:2px solid var(--bd);border-radius:16px;font-size:1.8rem;font-weight:900;transition:transform .12s,border-color .12s;touch-action:manipulation}
+.vec:active{transform:scale(.92);border-color:var(--ac)}
+.vec.pos{color:var(--ok)}.vec.neg{color:var(--bad)}
+.vec i{position:absolute;top:3px;right:6px;font:700 10px ui-monospace,monospace;color:var(--sub);font-style:normal}
+.vec.new{animation:pop .3s}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.foot{display:flex;gap:8px;width:100%}.foot .btn{min-height:40px;font-size:.78rem;box-shadow:none}
+.pop{position:absolute;font-weight:900;font-size:1.4rem;pointer-events:none;animation:rise 1s forwards;z-index:30}
+@keyframes rise{to{transform:translate(-50%,-60px);opacity:0}}
+.fx{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:20;animation:burst .9s forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+#banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);transition:transform .25s;z-index:50;background:var(--ok);color:#04120c;border:3px solid rgba(255,255,255,.5);border-radius:24px;padding:14px 22px;text-align:center;font-weight:900;font-size:1.4rem;pointer-events:none;width:max-content;max-width:90%}
+#banner.show{transform:translate(-50%,-50%) scale(1)}
+/* Leaderboard / nav / modal */
+.chips{display:flex;gap:8px;width:100%}
+.lb{width:100%;flex:1;overflow-y:auto;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.1);-webkit-overflow-scrolling:touch}
+.lb table{width:100%;border-collapse:collapse}.lb th,.lb td{padding:11px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);font-size:.85rem}
+.lb th{font-weight:800;color:var(--ac);font-size:.7rem;text-transform:uppercase;background:rgba(255,255,255,.08);position:sticky;top:0}
+.fb-st{font-size:11px;color:var(--ac);text-align:center;font-weight:800}
+nav{display:flex;flex-shrink:0;border-top:1px solid var(--bd);background:var(--glass)}
+nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);font-weight:800;font-size:.85rem}nav button.on{color:var(--ac)}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;justify-content:center;align-items:center;z-index:1000;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px}
+.modal.on{display:flex}
+.mbox{background:var(--card);padding:22px 18px;border-radius:28px;text-align:center;width:100%;border:1px solid var(--bd);box-shadow:0 25px 60px rgba(0,0,0,.25);animation:popU .3s cubic-bezier(.175,.885,.32,1.275);display:flex;flex-direction:column;gap:10px;max-height:100%;overflow-y:auto}
+@keyframes popU{from{transform:scale(.8);opacity:0}to{transform:scale(1)}}
+@media (max-height:640px){.stage{min-height:170px}.vec{height:60px}.logo{font-size:2rem}.read .big{font-size:1.5rem}}
+@media (min-width:520px){.app{max-height:860px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="hrow">
+    <button class="ib" onclick="goBack()" aria-label="Back">⬅</button>
+    <h1 id="title">EKA JUMP</h1>
+    <button class="ib" id="muteBtn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section id="screen-welcome" class="screen">
+    <div class="logo" style="margin-top:6px">EKA JUMP</div>
+    <div class="lbl">VECTOR MISSION · ENGINEER KHURRAM ALI DESIGN</div>
+    <div class="card">
+      <div class="lbl">NUMBER OF VECTOR BUTTONS</div>
+      <div class="opts" id="opts"></div>
+      <input id="playerName" class="inp" maxlength="14" placeholder="Enter pilot name" autocomplete="off">
+      <div class="themes" id="themes"></div>
+      <button class="btn p" onclick="start()">▶ START MISSION</button>
+      <button class="btn" onclick="showLB()">🏆 LEADERBOARD</button>
+      <div class="how">🎯 Reach the green target flag using the jump buttons.<br>👆 Tap the number line to highlight the best jump; hold a button to preview where it lands.<br>⚡ Hit targets fast (≤2 moves = +10, 3 = +5) to build a streak and earn +3s.<br>⌨️ Keyboard: 1–6 jump, S skip, P pause, M mute.</div>
+    </div>
+    <div id="fbst" class="fb-st">Connecting...</div>
+  </section>
+
+  <section id="screen-game" class="screen" style="position:absolute">
+    <div class="hud">
+      <div class="mini"><div class="lbl">SCORE</div><div class="big" id="score">0</div></div>
+      <div class="mini"><div class="lbl">STREAK</div><div class="big" id="streak" style="color:var(--amb)">0</div></div>
+      <div class="mini tm"><div class="lbl" id="timeLbl">TIME 120s</div><div class="bar"><div id="timerBar"></div></div></div>
+      <button class="ib" style="width:44px;height:auto" id="pauseBtn" onclick="setPause(true)" aria-label="Pause">⏸</button>
+    </div>
+    <div class="read">
+      <div class="mini" style="border-color:var(--ac)"><div class="lbl" style="color:var(--ac)">CURRENT</div><div class="big" id="cur" style="color:var(--ac)">0</div></div>
+      <div class="mini"><div class="lbl">DISTANCE</div><div class="big" id="dist">0</div><div class="lbl" id="moves">0 moves</div></div>
+      <div class="mini" style="border-color:var(--ok)"><div class="lbl" style="color:var(--ok)">TARGET</div><div class="big" id="tgt" style="color:var(--ok)">0</div></div>
+    </div>
+    <div class="stage">
+      <div id="hint">Tap the scale for the best jump · hold a button to preview</div>
+      <div id="line" aria-label="Number line from minus 20 to 20">
+        <div id="ticks"></div><div id="zone"></div><div id="beam"></div>
+        <div id="pin">🎯 <span id="pinNum">0</span></div>
+        <div id="gap"></div><div id="gapLbl"></div>
+        <div id="ghostLbl"></div><div id="ghost">🏃‍♂️</div><div id="hopper">🏃‍♂️</div>
+      </div>
+    </div>
+    <div class="vecs" id="vecRow"></div>
+    <div class="foot">
+      <button class="btn" onclick="skip()">⏭ SKIP TARGET</button>
+      <button class="btn" onclick="reboot()">🔄 REBOOT</button>
+    </div>
+    <div id="banner"></div>
+  </section>
+
+  <section id="screen-lb" class="screen">
+    <h2 style="font-size:1.2rem">🏆 Top Pilots</h2>
+    <div class="chips">
+      <button class="btn" id="m-top" style="min-height:42px;font-size:.8rem" onclick="showLB('top')">Top 15</button>
+      <button class="btn" id="m-recent" style="min-height:42px;font-size:.8rem" onclick="showLB('recent')">Recent 60</button>
+      <button class="btn" id="m-mine" style="min-height:42px;font-size:.8rem" onclick="showLB('mine')">My Scores</button>
+    </div>
+    <div class="lb"><table><thead><tr><th>Pilot</th><th>Score</th><th>Date</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button class="on" data-t="screen-welcome" onclick="navTo('screen-welcome')">🏠 Menu</button>
+  <button data-t="screen-lb" onclick="showLB()">🏆 Rank</button>
+</nav>
+
+<div class="modal" id="pauseM"><div class="mbox"><h2 style="color:var(--ac)">⏸ PAUSED</h2><button class="btn p" onclick="setPause(false)">▶ Resume</button><button class="btn" onclick="reboot()">🏠 Quit to Menu</button></div></div>
+
+<div class="modal" id="endM">
+  <div class="mbox">
+    <h2 style="color:var(--ac)">MISSION END</h2>
+    <div class="big" id="finalScore" style="font-size:3.4rem">0</div>
+    <div class="read">
+      <div class="mini"><div class="lbl">TARGETS</div><div class="big" id="sHits">0</div></div>
+      <div class="mini"><div class="lbl">BEST STREAK</div><div class="big" id="sStreak">0</div></div>
+      <div class="mini"><div class="lbl">AVG MOVES</div><div class="big" id="sAvg">0</div></div>
+    </div>
+    <button class="btn p" id="saveBtn" style="background:#6c5ce7" onclick="saveGlobal()">💾 Save to Global</button>
+    <button class="btn ok" onclick="closeEnd();start()">🔄 Play Again</button>
+    <button class="btn" onclick="closeEnd();showLB('top')">🏆 Leaderboard</button>
+    <button class="btn" onclick="closeEnd();navTo('screen-welcome')">🏠 Menu</button>
+  </div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const firebaseConfig={apiKey:"AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",authDomain:"eka-sir.firebaseapp.com",databaseURL:"https://eka-sir-default-rtdb.firebaseio.com",projectId:"eka-sir",storageBucket:"eka-sir.firebasestorage.app",messagingSenderId:"1022804634776",appId:"1:1022804634776:web:4c547efa80d625885734ed",measurementId:"G-5P543VP1EZ"};
+let db;
+try{firebase.initializeApp(firebaseConfig);db=firebase.database();$('fbst').innerText='✅ Global Online'}catch(e){$('fbst').innerText='❌ Offline Mode (scores saved on this device)'}
+
+const MIN=-20,MAX=20,TOTAL=120;
+let cur=0,target=0,score=0,time=TOTAL,timer=null,active=false,paused=false,busy=false,digits=3,vals=[],moves=0,streak=0,bestStreak=0,hits=0,allMoves=0,muted=localStorage.getItem('eka_jump_mute')==='1',name='PILOT',pending=null,timeouts=[];
+const pct=v=>(v-MIN)/(MAX-MIN)*100,clamp=v=>Math.min(MAX,Math.max(MIN,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const later=(f,ms)=>{const t=setTimeout(f,ms);timeouts.push(t);return t};
+const clearLater=()=>{timeouts.forEach(clearTimeout);timeouts=[]};
+const getLocal=()=>{try{return JSON.parse(localStorage.getItem('eka_lb')||'[]')}catch(e){return[]}};
+
+// --- Sound ---
+let ac=null;
+function tone(f1,f2,d,vol){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+const win=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f*1.01,.25,.1),i*90));
+function toggleMute(){muted=!muted;localStorage.setItem('eka_jump_mute',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊'}
+
+// --- Theme / nav ---
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('eka_wordguess_theme',t);document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelector('meta[name=theme-color]').content={'3d-glass':'#a8edea','modern-2x2':'#fcb69f','dark-neon':'#0f172a','midnight-dark':'#020617'}[t]}
+function navTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');
+  const game=id==='screen-game';$('nav').style.display=game?'none':'flex';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('title').innerText=id==='screen-lb'?'Leaderboard':'EKA JUMP';
+  if(!game&&active)stopGame();
+}
+function stopGame(){active=false;paused=false;clearInterval(timer);clearLater();$('pauseM').classList.remove('on')}
+function goBack(){if($('screen-welcome').classList.contains('active'))location.href='games.html';else navTo('screen-welcome')}
+function reboot(){stopGame();$('endM').classList.remove('on');navTo('screen-welcome')}
+
+// --- Scale + options ---
+(function(){
+  const t=$('ticks');
+  for(let i=MIN;i<=MAX;i++){const d=document.createElement('div');d.className='tick'+(i%5===0?' maj':'')+(i===0?' zero':'');d.style.left=pct(i)+'%';t.appendChild(d);
+    if(i%5===0){const l=document.createElement('div');l.className='tl';l.style.left=pct(i)+'%';l.textContent=i;t.appendChild(l)}}
+  const o=$('opts');[3,4,5,6].forEach(n=>{const b=document.createElement('button');b.className='opt'+(n===3?' sel':'');b.textContent=n;b.onclick=()=>{digits=n;[...o.children].forEach(c=>c.classList.toggle('sel',c===b))};o.appendChild(b)});
+})();
+
+// --- Game logic ---
+function rnd(sign){const m=Math.floor(Math.random()*9)+1;return m*(sign||(Math.random()>.5?1:-1))}
+function fill(i){const o=vals.filter((_,k)=>k!==i);if(!o.some(v=>v>0))return rnd(1);if(!o.some(v=>v<0))return rnd(-1);return rnd()}
+function btn(i,isNew){
+  const v=vals[i],b=document.createElement('button');
+  b.className='vec '+(v>0?'pos':'neg')+(isNew?' new':'');
+  b.innerHTML=(v>0?'+':'')+v+'<i>'+(i+1)+'</i>';
+  b.onclick=()=>jump(i);
+  b.onpointerenter=b.onfocus=()=>preview(v);b.onpointerleave=b.onblur=hidePreview;
+  return b;
+}
+function preview(v){
+  if(!active||paused)return;const n=clamp(cur+v);
+  $('ghost').style.left=pct(n)+'%';$('ghost').classList.add('on');$('ghost').style.setProperty('--dir',v>0?-1:1);
+  const gl=$('ghostLbl');gl.style.left=Math.min(88,Math.max(12,pct(n)))+'%';gl.style.opacity=1;gl.textContent='→ '+n+' (Δ '+Math.abs(target-n)+')';
+}
+function hidePreview(){$('ghost').classList.remove('on');$('ghostLbl').style.opacity=0}
+function viz(){
+  const d=Math.abs(target-cur);
+  $('hopper').style.left=pct(cur)+'%';
+  ['zone','beam','pin'].forEach(k=>$(k).style.left=pct(target)+'%');
+  $('pinNum').textContent=target;$('tgt').textContent=target;$('cur').textContent=cur;
+  const g=$('gap');g.style.left=pct(Math.min(cur,target))+'%';g.style.width=Math.abs(pct(target)-pct(cur))+'%';
+  const hue=Math.round(120*(1-Math.min(d,30)/30));
+  g.style.background=`linear-gradient(90deg,hsl(${hue} 85% 50%),hsl(${hue} 85% 62%))`;
+  const gl=$('gapLbl');gl.style.left=(pct(cur)+pct(target))/2+'%';gl.style.color=`hsl(${hue} 80% 40%)`;
+  gl.textContent=d===0?'':(target>cur?'▶ ':'◀ ')+d+' to go';
+  $('dist').textContent=d;$('dist').style.color=`hsl(${hue} 80% 40%)`;
+  $('moves').textContent=moves+(moves===1?' move':' moves');
+}
+function newRound(){
+  cur=0;moves=0;busy=false;$('banner').classList.remove('show');
+  do{target=Math.floor(Math.random()*31)-15}while(target===0);
+  vals=[];for(let i=0;i<digits;i++)vals.push(rnd());
+  if(!vals.some(v=>v>0))vals[0]=Math.abs(vals[0]);
+  if(!vals.some(v=>v<0))vals[digits-1]=-Math.abs(vals[digits-1]);
+  const row=$('vecRow');row.innerHTML='';row.style.gridTemplateColumns=`repeat(${digits},1fr)`;
+  vals.forEach((_,i)=>row.appendChild(btn(i,true)));
+  $('hopper').style.setProperty('--dir',-1);hidePreview();viz();
+}
+function popup(txt,color,at){const p=document.createElement('div');p.className='pop';p.textContent=txt;p.style.color=color;p.style.left=at+'%';p.style.top='30%';p.style.transform='translateX(-50%)';$('line').appendChild(p);setTimeout(()=>p.remove(),1000)}
+function confetti(){
+  const cols=['#10b981','#3b82f6','#fbbf24','#f43f5e','#fff'];
+  for(let i=0;i<28;i++){const f=document.createElement('div');f.className='fx';f.style.left=pct(target)+'%';f.style.top='50%';f.style.background=cols[i%5];const a=Math.random()*6.28,r=50+Math.random()*100;f.style.setProperty('--dx',Math.cos(a)*r+'px');f.style.setProperty('--dy',Math.sin(a)*r-40+'px');$('line').appendChild(f);setTimeout(()=>f.remove(),900)}
+}
+function jump(i){
+  if(!active||paused||busy)return;
+  const v=vals[i],want=cur+v;cur=clamp(want);moves++;allMoves++;
+  const h=$('hopper');h.style.setProperty('--dir',v>0?-1:1);h.classList.remove('hop');void h.offsetWidth;h.classList.add('hop');
+  tone(v>0?550:350,40,.3,.1);hidePreview();
+  if(navigator.vibrate)navigator.vibrate(15);
+  if(cur!==want){const l=$('line');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');popup('EDGE!','#d97706',pct(cur))}
+  else popup((v>0?'+':'')+v,v>0?'#10b981':'#f43f5e',pct(cur));
+  vals[i]=fill(i);$('vecRow').replaceChild(btn(i,true),$('vecRow').children[i]);
+  viz();later(()=>{h.classList.remove('hop');check()},400);
+}
+function check(){
+  if(cur!==target||!active)return;
+  busy=true;streak++;hits++;bestStreak=Math.max(bestStreak,streak);
+  const eff=moves<=2?10:moves<=3?5:0,gain=10+eff+Math.min(streak-1,5)*2;
+  score+=gain;time=Math.min(TOTAL,time+3);
+  $('score').textContent=score;$('streak').textContent=streak;updTime();
+  $('banner').innerHTML="TARGET REACHED<br><span style='font-size:.9rem;opacity:.9'>+"+gain+' points · +3s'+(eff?' · efficient':'')+(streak>1?' · streak ×'+streak:'')+'</span>';
+  $('banner').classList.add('show');confetti();win();
+  later(()=>{if(active)newRound()},1000);
+}
+function skip(){if(!active||paused||busy)return;streak=0;$('streak').textContent=0;newRound()}
+function updTime(){$('timerBar').style.width=Math.max(0,time/TOTAL*100)+'%';$('timerBar').classList.toggle('low',time<=15);$('timeLbl').textContent='TIME '+Math.max(0,time)+'s'}
+function tick(){if(paused)return;time--;updTime();if(time<=5&&time>0)tone(880,880,.08,.05);if(time<=0)endGame()}
+function start(){
+  const n=$('playerName');name=(n.value.trim()||'PILOT').toUpperCase().slice(0,14);n.value=name==='PILOT'&&!n.value.trim()?'':name;localStorage.setItem('eka_player_name',name);
+  stopGame();score=0;time=TOTAL;streak=0;bestStreak=0;hits=0;allMoves=0;active=true;paused=false;
+  $('score').textContent=0;$('streak').textContent=0;updTime();
+  navTo('screen-game');active=true;newRound();timer=setInterval(tick,1000);
+}
+function endGame(){
+  active=false;clearInterval(timer);clearLater();
+  const entry={name,score,date:new Date().toLocaleDateString(),ts:Date.now(),digits,hits,streak:bestStreak};
+  const h=getLocal();h.push(entry);try{localStorage.setItem('eka_lb',JSON.stringify(h.sort((a,b)=>b.score-a.score).slice(0,100)))}catch(e){}
+  pending=entry;
+  $('finalScore').textContent=score;$('sHits').textContent=hits;$('sStreak').textContent=bestStreak;$('sAvg').textContent=hits?(allMoves/hits).toFixed(1):'–';
+  const sv=$('saveBtn');sv.style.display=(db&&score>0)?'flex':'none';sv.disabled=false;sv.innerText='💾 Save to Global';
+  $('endM').classList.add('on');
+}
+function closeEnd(){$('endM').classList.remove('on')}
+function setPause(p){if(!active)return;paused=p;$('pauseM').classList.toggle('on',p)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!paused)setPause(true)});
+
+// Tap the scale: highlight the jump that lands closest to that spot
+$('line').addEventListener('click',e=>{
+  if(!active||paused||busy)return;
+  const r=$('line').getBoundingClientRect(),v=Math.round(MIN+(e.clientX-r.left)/r.width*(MAX-MIN));
+  let best=0;vals.forEach((x,i)=>{if(Math.abs(clamp(cur+x)-v)<Math.abs(clamp(cur+vals[best])-v))best=i});
+  const b=$('vecRow').children[best];b.animate([{transform:'scale(1)'},{transform:'scale(1.18)',borderColor:'#f59e0b'},{transform:'scale(1)'}],400);
+  preview(vals[best]);later(hidePreview,900);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(!isNaN(k)&&+k>=1&&+k<=digits)jump(+k-1);else if(k==='s')skip();else if(k==='p')setPause(!paused);else if(k==='m')toggleMute();
+});
+
+// --- Leaderboard ---
+let lbMode='top';
+function saveGlobal(){
+  if(!db||!pending)return;const b=$('saveBtn');b.disabled=true;b.innerText='⏳ Saving...';
+  db.ref('scores_eka_jump').push({name:pending.name,score:pending.score,level:pending.digits+' buttons',hits:pending.hits,streak:pending.streak,timestamp:firebase.database.ServerValue.TIMESTAMP})
+   .then(()=>{b.innerText='✅ Saved!';setTimeout(()=>{closeEnd();showLB('recent')},700)})
+   .catch(()=>{b.innerText='❌ Error - Retry';b.disabled=false});
+}
+function showLB(mode){
+  if(mode)lbMode=mode;navTo('screen-lb');
+  ['top','recent','mine'].forEach(m=>$('m-'+m).style.opacity=m===lbMode?'1':'.6');
+  const body=$('lbBody');
+  const paint=l=>body.innerHTML=l.length?l.map(r=>`<tr><td><b>${esc(r.name||'PILOT')}</b><br><small style="opacity:.6">${esc(r.level||(r.digits?r.digits+' buttons':'Standard'))}</small></td><td style="font-weight:800;color:var(--ac)">${esc(r.score)}</td><td style="font-size:.75rem;opacity:.7">${esc(r.timestamp?new Date(r.timestamp).toLocaleDateString():(r.date||'N/A'))}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center">No records yet.</td></tr>';
+  if(lbMode==='mine')return paint(getLocal().sort((a,b)=>b.score-a.score).slice(0,15));
+  if(!db){body.innerHTML='<tr><td colspan="3" style="text-align:center">Server Offline - try "My Scores"</td></tr>';return}
+  body.innerHTML='<tr><td colspan="3" style="text-align:center">Syncing...</td></tr>';
+  const asked=lbMode;
+  let q=db.ref('scores_eka_jump');q=lbMode==='top'?q.orderByChild('score').limitToLast(15):q.limitToLast(60);
+  q.once('value',snap=>{
+    if(asked!==lbMode)return;
+    const l=[];snap.forEach(c=>l.push(c.val()));
+    l.sort(lbMode==='top'?(a,b)=>b.score-a.score:(a,b)=>(b.timestamp||0)-(a.timestamp||0));paint(l);
+  },()=>{body.innerHTML='<tr><td colspan="3" style="text-align:center">Could not load.</td></tr>'});
+}
+
+window.onload=()=>{
+  const n=localStorage.getItem('eka_player_name');if(n&&n!=='PILOT')$('playerName').value=n;
+  $('themes').innerHTML=[['3d-glass','3D Glass'],['modern-2x2','Modern'],['dark-neon','Neon'],['midnight-dark','Midnight']].map(([k,l])=>`<button data-t="${k}" onclick="setTheme('${k}')">${l}</button>`).join('');
+  setTheme(localStorage.getItem('eka_wordguess_theme')||'3d-glass');
+  $('muteBtn').textContent=muted?'🔇':'🔊';navTo('screen-welcome');viz();
+};
+</script>
+</body>
+</html>
