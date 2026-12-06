@@ -169,7 +169,7 @@ const firebaseConfig={apiKey:"AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",authDomai
 let db;
 try{firebase.initializeApp(firebaseConfig);db=firebase.database();$('fbst').innerText='✅ Global Online'}catch(e){$('fbst').innerText='❌ Offline Mode (scores saved on this device)'}
 const REF='scores_master_ruler';
-const ruler=$('ruler'),MIN=-5.1,MAX=5.1,RANGE=MAX-MIN,ASK_MIN=-5,ASK_RANGE=10;
+const ruler=$('ruler'),MIN=-3.2,MAX=3.2,RANGE=MAX-MIN,ASK_MIN=-3,ASK_RANGE=6;
 const S={target:0,score:0,miss:0,hits:0,streak:0,best:0,active:false,running:false,timer:null,left:60};
 let muted=localStorage.getItem('eka_ruler_mute')==='1',ac=null,timeouts=[],down=false;
 const later=(f,ms)=>{const t=setTimeout(f,ms);timeouts.push(t);return t};

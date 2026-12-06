@@ -53,7 +53,7 @@ header h1{font-size:1.1rem;font-weight:800;text-align:center;flex:1}
 #target.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 /* graph */
-#frame{position:relative;width:100%;aspect-ratio:34/24;background:#fdfdf5;border:3px solid #000;box-shadow:0 12px 28px rgba(0,0,0,.25);overflow:visible;flex-shrink:0;border-radius:4px}
+#frame{position:relative;width:100%;aspect-ratio:1/1;background:#fdfdf5;border:3px solid #000;box-shadow:0 12px 28px rgba(0,0,0,.25);overflow:visible;flex-shrink:0;border-radius:4px}
 #clip{position:absolute;inset:0;overflow:hidden}
 #frame.shake{animation:shake .35s}#frame.flash-good{animation:fg .5s}
 svg{width:100%;height:100%;display:block}
@@ -131,7 +131,7 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
     <div class="bar"><div id="barfill"></div></div>
     <div id="target">(?, ?)</div>
     <div id="frame">
-      <div id="clip"><svg id="svg" viewBox="0 0 340 240"></svg></div>
+      <div id="clip"><svg id="svg" viewBox="0 0 440 440"></svg></div>
       <div class="vh" id="vh"></div><div class="vv" id="vv"></div><div id="ret"></div>
       <div id="chip"></div>
       <div id="pane"></div>
@@ -208,15 +208,15 @@ function goBack(){if($('screen-welcome').classList.contains('active'))location.h
 // --- grid ---
 function drawGrid(){
   let h='';
-  for(let x=0;x<=34;x++){const v=x-17,p=x*10,c=v===0?'axis':v%10===0?'l10':v%5===0?'l5':'l1';
-    h+=`<line x1="${p}" y1="0" x2="${p}" y2="240" class="${c}"/>`;
-    if(v!==0&&v%5===0)h+=`<text x="${p}" y="127" class="lt" text-anchor="middle">${v}</text>`}
-  for(let y=0;y<=24;y++){const v=12-y,p=y*10,c=v===0?'axis':v%10===0?'l10':v%5===0?'l5':'l1';
-    h+=`<line x1="0" y1="${p}" x2="340" y2="${p}" class="${c}"/>`;
-    if(v!==0&&v%5===0)h+=`<text x="173" y="${p+2}" class="lt">${v}</text>`}
+  for(let x=0;x<=44;x++){const v=x-22,p=x*10,c=v===0?'axis':v%10===0?'l10':v%5===0?'l5':'l1';
+    h+=`<line x1="${p}" y1="0" x2="${p}" y2="440" class="${c}"/>`;
+    if(v!==0&&v%5===0)h+=`<text x="${p}" y="227" class="lt" text-anchor="middle">${v}</text>`}
+  for(let y=0;y<=44;y++){const v=22-y,p=y*10,c=v===0?'axis':v%10===0?'l10':v%5===0?'l5':'l1';
+    h+=`<line x1="0" y1="${p}" x2="440" y2="${p}" class="${c}"/>`;
+    if(v!==0&&v%5===0)h+=`<text x="223" y="${p+2}" class="lt">${v}</text>`}
   svg.innerHTML=h;
 }
-const px=x=>((x+17)/34)*100,py=y=>((12-y)/24)*100;
+const px=x=>((x+22)/44)*100,py=y=>((22-y)/44)*100;
 
 // --- helpers ---
 function retrigger(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -231,14 +231,14 @@ function confetti(x,y){const cols=['#fbbf24','#10b981','#3b82f6','#ec4899','#f97
 
 // --- game ---
 function setTarget(){
-  tx=Math.floor(Math.random()*31)-15;ty=Math.floor(Math.random()*21)-10;
+  tx=Math.floor(Math.random()*41)-20;ty=Math.floor(Math.random()*41)-20;
   $('target').textContent=`(${tx}, ${ty})`;retrigger($('target'),'pop');clearFx();
 }
 // Aim: finger/pen draws the crosshair TOUCH_OFFSET px above the contact point so it's never hidden
 function aimPt(e){
   const r=pane.getBoundingClientRect(),off=e.pointerType==='touch'?-TOUCH_OFFSET:0;
   const l=Math.min(r.width,Math.max(0,e.clientX-r.left)),t=Math.min(r.height,Math.max(0,e.clientY+off-r.top));
-  return{x:(l/r.width)*34-17,y:12-(t/r.height)*24,l,t,w:r.width};
+  return{x:(l/r.width)*44-22,y:22-(t/r.height)*44,l,t,w:r.width};
 }
 function aim(e){
   if(!playing)return;const g=aimPt(e);
