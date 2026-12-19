@@ -94,11 +94,11 @@
 
         .indicators {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             font-size: 0.65rem;
             font-weight: bold;
             color: var(--screen-text);
-            opacity: 0.8;
+            opacity: 0.85;
             height: 12px;
         }
 
@@ -150,12 +150,15 @@
 
         .math-output-line {
             font-family: 'Courier New', monospace;
-            font-size: 1.8rem;
+            font-size: 1.75rem;
             color: var(--screen-text);
             text-align: right;
             font-weight: bold;
             height: 30px;
             line-height: 30px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
         /* MODIFIER AND D-PAD COMPACT ROW */
@@ -277,9 +280,37 @@
         }
 
         .span-2 { grid-column: span 2; }
+
+        .back-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .back-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.3);
+        }
     </style>
 </head>
 <body>
+
+<a href="index.html" class="back-btn">⬅</a>
 
 <div class="casio-body">
     <div class="brand-row">
@@ -291,6 +322,10 @@
         <div class="indicators">
             <span id="ind-shift" class="indicator">S</span>
             <span id="ind-alpha" class="indicator">A</span>
+            <span id="ind-hyp" class="indicator">HYP</span>
+            <span id="ind-mem" class="indicator">M</span>
+            <span id="ind-sto" class="indicator">STO</span>
+            <span id="ind-rcl" class="indicator">RCL</span>
             <span id="ind-deg" class="indicator active">D</span>
             <span style="margin-left: auto;" class="indicator active">Math</span>
         </div>
@@ -508,26 +543,139 @@
 </div>
 
 <script>
-    /* COMPACT ADVANCED ARBITRARY CURSOR CALCULATOR ENGINE */
+    /* =====================================================================
+       ENHANCED EKA-CALC SCIENTIFIC ENGINE
+       Preserves exact Casio display & navigable cursor UX.
+       ===================================================================== */
     let tokens = [];
-    let cursorIndex = 0; // Tracking active input index position
+    let cursorIndex = 0;
     let shiftActive = false;
     let alphaActive = false;
-    let lastAnswer = 0;
+    let hypActive = false;
+    let stoActive = false;
+    let rclActive = false;
     let isPowerInputMode = false;
+
+    let angleMode = 'D'; // 'D' = Deg, 'R' = Rad, 'G' = Grad
+    let lastAnswer = 0;
+    let lastRawResult = null;
+    let displayAsFraction = false;
+    let engExponent = null;
+
+    // Variables & Memory
+    const vars = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, X: 0, Y: 0, M: 0 };
+
+    // Expression history for D-Pad Up/Down
+    let history = [];
+    let historyIndex = -1;
+
+    // --- Math Helper Functions Exposed to Evaluator ---
+    function toRad(x) {
+        if (angleMode === 'D') return x * Math.PI / 180;
+        if (angleMode === 'G') return x * Math.PI / 200;
+        return x;
+    }
+    function fromRad(x) {
+        if (angleMode === 'D') return x * 180 / Math.PI;
+        if (angleMode === 'G') return x * 200 / Math.PI;
+        return x;
+    }
+    function fact(n) {
+        if (n < 0 || !Number.isInteger(n)) return NaN;
+        if (n > 170) return Infinity;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+    }
+    function nPr(n, r) {
+        if (n < 0 || r < 0 || r > n || !Number.isInteger(n) || !Number.isInteger(r)) return NaN;
+        return fact(n) / fact(n - r);
+    }
+    function nCr(n, r) {
+        if (n < 0 || r < 0 || r > n || !Number.isInteger(n) || !Number.isInteger(r)) return NaN;
+        return fact(n) / (fact(r) * fact(n - r));
+    }
+    function logBase(b, x) {
+        return Math.log(x) / Math.log(b);
+    }
+    function toFractionString(val) {
+        if (!Number.isFinite(val)) return String(val);
+        if (Number.isInteger(val)) return String(val);
+        const sign = val < 0 ? '-' : '';
+        const x = Math.abs(val);
+        const tol = 1e-9;
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+        for (let i = 0; i < 30; i++) {
+            const a = Math.floor(b);
+            let aux = h1; h1 = a * h1 + h2; h2 = aux;
+            aux = k1; k1 = a * k1 + k2; k2 = aux;
+            if (Math.abs(x - h1 / k1) <= x * tol) break;
+            if (Math.abs(b - a) < tol) break;
+            b = 1 / (b - a);
+        }
+        if (k1 > 10000) return formatNumber(val);
+        return `${sign}${h1}/${k1}`;
+    }
+    function formatNumber(num) {
+        if (Number.isInteger(num) && Math.abs(num) < 1e12) return String(num);
+        if (Math.abs(num) < 1e-12 && num !== 0) return num.toExponential(6).replace('e', '×10^');
+        if (Math.abs(num) >= 1e10 || (Math.abs(num) > 0 && Math.abs(num) < 1e-6)) {
+            return num.toExponential(6).replace('e+', '×10^').replace('e', '×10^');
+        }
+        return String(parseFloat(num.toPrecision(10)));
+    }
+    function formatEng(num, shiftStep = 0) {
+        if (num === 0) return '0';
+        const abs = Math.abs(num);
+        let exp = Math.floor(Math.log10(abs) / 3) * 3;
+        if (engExponent === null) engExponent = exp;
+        else engExponent += shiftStep * 3;
+        const mant = num / Math.pow(10, engExponent);
+        return `${parseFloat(mant.toPrecision(7))}×10^${engExponent}`;
+    }
+
+    // --- UI Indicators ---
+    function updateIndicators() {
+        document.getElementById('ind-shift').className = shiftActive ? 'indicator active' : 'indicator';
+        document.getElementById('ind-alpha').className = alphaActive ? 'indicator active' : 'indicator';
+        document.getElementById('ind-hyp').className = hypActive ? 'indicator active' : 'indicator';
+        document.getElementById('ind-mem').className = vars.M !== 0 ? 'indicator active' : 'indicator';
+        document.getElementById('ind-sto').className = stoActive ? 'indicator active' : 'indicator';
+        document.getElementById('ind-rcl').className = rclActive ? 'indicator active' : 'indicator';
+        document.getElementById('ind-deg').innerText = angleMode;
+        document.getElementById('ind-deg').className = 'indicator active';
+    }
+
+    function clearModifiers(keepHyp = false) {
+        shiftActive = false;
+        alphaActive = false;
+        if (!keepHyp) hypActive = false;
+        stoActive = false;
+        rclActive = false;
+        updateIndicators();
+    }
 
     function pressShift() {
         shiftActive = !shiftActive;
-        document.getElementById('ind-shift').className = shiftActive ? 'indicator active' : 'indicator';
         alphaActive = false;
-        document.getElementById('ind-alpha').className = 'indicator';
+        stoActive = false;
+        rclActive = false;
+        updateIndicators();
     }
 
     function pressAlpha() {
         alphaActive = !alphaActive;
-        document.getElementById('ind-alpha').className = alphaActive ? 'indicator active' : 'indicator';
         shiftActive = false;
-        document.getElementById('ind-shift').className = 'indicator';
+        stoActive = false;
+        rclActive = false;
+        updateIndicators();
+    }
+
+    function pressMode() {
+        // Cycle D -> R -> G
+        angleMode = angleMode === 'D' ? 'R' : (angleMode === 'R' ? 'G' : 'D');
+        clearModifiers();
+        updateIndicators();
     }
 
     function powerOn() {
@@ -538,12 +686,13 @@
         tokens = [];
         cursorIndex = 0;
         isPowerInputMode = false;
+        displayAsFraction = false;
+        engExponent = null;
         clearModifiers();
         renderInput();
         document.getElementById('display-output').innerText = "0";
     }
 
-    // Interactive targeted deletion at specific cursor position
     function pressDelete() {
         if (cursorIndex > 0) {
             tokens.splice(cursorIndex - 1, 1);
@@ -553,22 +702,67 @@
         }
     }
 
-    function clearModifiers() {
-        shiftActive = false;
-        alphaActive = false;
-        document.getElementById('ind-shift').className = 'indicator';
-        document.getElementById('ind-alpha').className = 'indicator';
-    }
-
-    // Helper to generic slice-insert tokens seamlessly at cursor
     function insertTokenAtCursor(type, val, display) {
         tokens.splice(cursorIndex, 0, { type: type, val: val, display: display });
         cursorIndex++;
     }
 
-    function pressNum(num) {
-        if (shiftActive && num === '9') { pressAC(); return; }
+    function handleVarKey(v) {
+        if (stoActive) {
+            const val = evaluateCurrentSilent();
+            if (val !== null) {
+                vars[v] = val;
+                document.getElementById('display-output').innerText = `${v} = ${formatNumber(val)}`;
+                lastAnswer = val;
+                lastRawResult = val;
+            }
+            clearModifiers();
+            return true;
+        }
+        if (rclActive) {
+            document.getElementById('display-output').innerText = `${v} = ${formatNumber(vars[v])}`;
+            clearModifiers();
+            return true;
+        }
+        if (alphaActive) {
+            insertTokenAtCursor('var', `vars.${v}`, v);
+            clearModifiers();
+            renderInput();
+            return true;
+        }
+        return false;
+    }
 
+    function pressNum(num) {
+        if (shiftActive) {
+            if (num === '9') { // CLR
+                pressAC();
+                vars.M = 0;
+                updateIndicators();
+                return;
+            }
+            if (num === '.') { // Ran#
+                insertTokenAtCursor('num', Math.random().toFixed(3), Math.random().toFixed(3));
+                // Better: dynamic random per press
+                tokens.pop(); cursorIndex--;
+                const r = parseFloat(Math.random().toFixed(3)).toString();
+                insertTokenAtCursor('num', r, r);
+                clearModifiers();
+                renderInput();
+                return;
+            }
+            if (num === '0') { // Rnd (round current answer)
+                if (lastRawResult !== null) {
+                    const rounded = Math.round(lastRawResult);
+                    document.getElementById('display-output').innerText = formatNumber(rounded);
+                    lastAnswer = rounded;
+                    lastRawResult = rounded;
+                }
+                clearModifiers();
+                return;
+            }
+            clearModifiers();
+        }
         let type = isPowerInputMode ? 'powernum' : 'num';
         insertTokenAtCursor(type, num, num);
         clearModifiers();
@@ -576,40 +770,130 @@
     }
 
     function pressOp(op) {
+        if (shiftActive) {
+            if (op === '*') {
+                insertTokenAtCursor('op', 'P', 'P');
+                clearModifiers();
+                renderInput();
+                return;
+            }
+            if (op === '/') {
+                insertTokenAtCursor('op', 'C', 'C');
+                clearModifiers();
+                renderInput();
+                return;
+            }
+            clearModifiers();
+        }
         isPowerInputMode = false;
         let dsp = op;
-        if(op === '*') dsp = '×';
-        if(op === '/') dsp = '÷';
+        if (op === '*') dsp = '×';
+        if (op === '/') dsp = '÷';
+        if (op === '-') dsp = '−';
         insertTokenAtCursor('op', op, dsp);
         clearModifiers();
         renderInput();
     }
 
     function pressAns() {
-        insertTokenAtCursor('num', lastAnswer.toString(), 'Ans');
+        if (shiftActive) {
+            pressMode(); // DRG cycle
+            return;
+        }
+        insertTokenAtCursor('var', 'lastAnswer', 'Ans');
+        clearModifiers();
         renderInput();
     }
 
     function handleSciKey(keyType) {
+        // Variable keys (A-F, X, Y, M) when STO, RCL, or ALPHA is active
+        const alphaMap = {
+            'neg': 'A', 'deg': 'B', 'hyp': 'C',
+            'sin': 'D', 'cos': 'E', 'tan': 'F',
+            'bracket-close': 'X', 'sd': 'Y', 'mplus': 'M'
+        };
+        if ((stoActive || rclActive || alphaActive) && alphaMap[keyType]) {
+            handleVarKey(alphaMap[keyType]);
+            return;
+        }
+
+        // ALPHA + x10^x => e
+        if (alphaActive && keyType === 'exp10') {
+            insertTokenAtCursor('const', 'Math.E', 'e');
+            clearModifiers();
+            renderInput();
+            return;
+        }
+
+        // SHIFT secondary functions
         if (shiftActive) {
-            switch(keyType) {
+            switch (keyType) {
                 case 'square':
                     insertTokenAtCursor('pow', '**3', '³');
                     break;
                 case 'sqrt':
                     insertTokenAtCursor('fn', 'Math.cbrt(', '³√(');
                     break;
+                case 'power':
+                    insertTokenAtCursor('op', '^(1/', '^(1÷');
+                    isPowerInputMode = true;
+                    break;
+                case 'inv':
+                    insertTokenAtCursor('post', '!', '!');
+                    break;
+                case 'log':
+                    insertTokenAtCursor('fn', '10**(', '10^(');
+                    break;
+                case 'ln':
+                    insertTokenAtCursor('fn', 'Math.exp(', 'e^(');
+                    break;
+                case 'hyp':
+                    insertTokenAtCursor('fn', 'Math.abs(', 'Abs(');
+                    break;
                 case 'sin':
-                    insertTokenAtCursor('fn', 'Math.asin(', 'sin⁻¹(');
+                    insertTokenAtCursor('fn', hypActive ? 'Math.asinh(' : 'aSin(', hypActive ? 'sinh⁻¹(' : 'sin⁻¹(');
                     break;
                 case 'cos':
-                    insertTokenAtCursor('fn', 'Math.acos(', 'cos⁻¹(');
+                    insertTokenAtCursor('fn', hypActive ? 'Math.acosh(' : 'aCos(', hypActive ? 'cosh⁻¹(' : 'cos⁻¹(');
                     break;
                 case 'tan':
-                    insertTokenAtCursor('fn', 'Math.atan(', 'tan⁻¹(');
+                    insertTokenAtCursor('fn', hypActive ? 'Math.atanh(' : 'aTan(', hypActive ? 'tanh⁻¹(' : 'tan⁻¹(');
                     break;
+                case 'bracket-open':
+                    insertTokenAtCursor('post', '/100', '%');
+                    break;
+                case 'bracket-close':
+                    insertTokenAtCursor('op', ',', ',');
+                    break;
+                case 'rcl':
+                    clearModifiers();
+                    stoActive = true;
+                    updateIndicators();
+                    return;
+                case 'mplus': {
+                    const val = evaluateCurrentSilent();
+                    if (val !== null) {
+                        vars.M -= val;
+                        document.getElementById('display-output').innerText = formatNumber(val);
+                    }
+                    clearModifiers();
+                    return;
+                }
                 case 'exp10':
-                    insertTokenAtCursor('num', 'Math.PI', 'π');
+                    insertTokenAtCursor('const', 'Math.PI', 'π');
+                    break;
+                case 'eng':
+                    if (lastRawResult !== null) {
+                        document.getElementById('display-output').innerText = formatEng(lastRawResult, -1);
+                    }
+                    break;
+                case 'sd':
+                    displayAsFraction = !displayAsFraction;
+                    if (lastRawResult !== null) {
+                        document.getElementById('display-output').innerText = displayAsFraction
+                            ? toFractionString(lastRawResult)
+                            : formatNumber(lastRawResult);
+                    }
                     break;
                 default:
                     break;
@@ -619,20 +903,8 @@
             return;
         }
 
-        if (alphaActive) {
-            switch(keyType) {
-                case 'exp10':
-                    insertTokenAtCursor('num', 'Math.E', 'e');
-                    break;
-                default:
-                    break;
-            }
-            clearModifiers();
-            renderInput();
-            return;
-        }
-
-        switch(keyType) {
+        // Primary functions
+        switch (keyType) {
             case 'square':
                 insertTokenAtCursor('pow', '**2', '²');
                 break;
@@ -643,32 +915,45 @@
             case 'sqrt':
                 insertTokenAtCursor('fn', 'Math.sqrt(', '√(');
                 break;
-            case 'sin':
-                insertTokenAtCursor('fn', 'Math.sin(', 'sin(');
-                break;
-            case 'cos':
-                insertTokenAtCursor('fn', 'Math.cos(', 'cos(');
-                break;
-            case 'tan':
-                insertTokenAtCursor('fn', 'Math.tan(', 'tan(');
-                break;
             case 'log':
                 insertTokenAtCursor('fn', 'Math.log10(', 'log(');
                 break;
             case 'ln':
                 insertTokenAtCursor('fn', 'Math.log(', 'ln(');
                 break;
+            case 'logbase':
+                insertTokenAtCursor('fn', 'logBase(', 'log(');
+                break;
+            case 'hyp':
+                hypActive = !hypActive;
+                updateIndicators();
+                return;
+            case 'sin':
+                insertTokenAtCursor('fn', hypActive ? 'Math.sinh(' : 'Sin(', hypActive ? 'sinh(' : 'sin(');
+                hypActive = false;
+                updateIndicators();
+                break;
+            case 'cos':
+                insertTokenAtCursor('fn', hypActive ? 'Math.cosh(' : 'Cos(', hypActive ? 'cosh(' : 'cos(');
+                hypActive = false;
+                updateIndicators();
+                break;
+            case 'tan':
+                insertTokenAtCursor('fn', hypActive ? 'Math.tanh(' : 'Tan(', hypActive ? 'tanh(' : 'tan(');
+                hypActive = false;
+                updateIndicators();
+                break;
             case 'bracket-open':
-                insertTokenAtCursor('num', '(', '(');
+                insertTokenAtCursor('paren', '(', '(');
                 break;
             case 'bracket-close':
-                insertTokenAtCursor('num', ')', ')');
+                insertTokenAtCursor('paren', ')', ')');
                 break;
             case 'neg':
-                insertTokenAtCursor('num', '-', '-');
+                insertTokenAtCursor('num', '-', '−');
                 break;
             case 'fraction':
-                insertTokenAtCursor('op', '/', '˩');
+                insertTokenAtCursor('op', '/', '/');
                 break;
             case 'inv':
                 insertTokenAtCursor('pow', '**(-1)', '⁻¹');
@@ -677,24 +962,81 @@
                 insertTokenAtCursor('op', '*10**', '×10^');
                 isPowerInputMode = true;
                 break;
+            case 'rcl':
+                rclActive = !rclActive;
+                stoActive = false;
+                updateIndicators();
+                return;
+            case 'eng':
+                if (lastRawResult !== null) {
+                    document.getElementById('display-output').innerText = formatEng(lastRawResult, engExponent === null ? 0 : 1);
+                }
+                return;
+            case 'sd':
+                if (lastRawResult !== null) {
+                    displayAsFraction = !displayAsFraction;
+                    document.getElementById('display-output').innerText = displayAsFraction
+                        ? toFractionString(lastRawResult)
+                        : formatNumber(lastRawResult);
+                }
+                return;
+            case 'mplus': {
+                const val = evaluateCurrentSilent();
+                if (val !== null) {
+                    vars.M += val;
+                    document.getElementById('display-output').innerText = formatNumber(val);
+                    updateIndicators();
+                }
+                return;
+            }
+            case 'deg':
+                // Converts decimal degrees to DMS if result exists
+                if (lastRawResult !== null && tokens.length === 0) {
+                    const sign = lastRawResult < 0 ? '-' : '';
+                    const abs = Math.abs(lastRawResult);
+                    const d = Math.floor(abs);
+                    const mFull = (abs - d) * 60;
+                    const m = Math.floor(mFull);
+                    const s = ((mFull - m) * 60).toFixed(2);
+                    document.getElementById('display-output').innerText = `${sign}${d}°${m}'${s}"`;
+                    return;
+                }
+                break;
+            case 'calc':
+                calculateResult();
+                return;
             default:
                 break;
         }
         renderInput();
     }
 
-    // Move structural position points along multi-line formulas
     function moveCursor(dir) {
         if (dir === 'left') {
             if (cursorIndex > 0) cursorIndex--;
         } else if (dir === 'right') {
             if (cursorIndex < tokens.length) cursorIndex++;
+        } else if (dir === 'up') {
+            if (history.length > 0 && historyIndex < history.length - 1) {
+                historyIndex++;
+                tokens = JSON.parse(JSON.stringify(history[historyIndex]));
+                cursorIndex = tokens.length;
+            }
+        } else if (dir === 'down') {
+            if (historyIndex > 0) {
+                historyIndex--;
+                tokens = JSON.parse(JSON.stringify(history[historyIndex]));
+                cursorIndex = tokens.length;
+            } else if (historyIndex === 0) {
+                historyIndex = -1;
+                tokens = [];
+                cursorIndex = 0;
+            }
         }
         updateContextFromCursor();
         renderInput();
     }
 
-    // Adapts input modes dynamically depending on layout locations
     function updateContextFromCursor() {
         if (cursorIndex > 0) {
             let prevTok = tokens[cursorIndex - 1];
@@ -706,68 +1048,155 @@
         isPowerInputMode = false;
     }
 
-    // Interweaves visual responsive cursor inside regular expression flow
     function renderInput() {
         const displayBox = document.getElementById('display-input');
-
         let htmlString = "";
         for (let i = 0; i <= tokens.length; i++) {
             if (i === cursorIndex) {
-                let insideSup = false;
-                if (i > 0 && (tokens[i - 1].type === 'powernum' || tokens[i - 1].type === 'pow-start')) {
-                    insideSup = true;
-                }
-                if (insideSup) {
-                    htmlString += `<sup><span class="custom-cursor"></span></sup>`;
-                } else {
-                    htmlString += `<span class="custom-cursor"></span>`;
-                }
+                let insideSup = i > 0 && (tokens[i - 1].type === 'powernum' || tokens[i - 1].type === 'pow-start');
+                htmlString += insideSup
+                    ? `<sup><span class="custom-cursor"></span></sup>`
+                    : `<span class="custom-cursor"></span>`;
             }
-
             if (i < tokens.length) {
                 let tok = tokens[i];
-                if (tok.type === 'powernum') {
-                    htmlString += `<sup>${tok.display}</sup>`;
-                } else {
-                    htmlString += tok.display;
-                }
+                htmlString += tok.type === 'powernum' ? `<sup>${tok.display}</sup>` : tok.display;
             }
         }
         displayBox.innerHTML = htmlString;
+        displayBox.scrollTop = displayBox.scrollHeight;
+    }
+
+    // Build safe JS expression with implicit multiplication, nPr/nCr, and factorial
+    function buildEvalString() {
+        let out = "";
+        for (let i = 0; i < tokens.length; i++) {
+            const t = tokens[i];
+            const prev = i > 0 ? tokens[i - 1] : null;
+
+            // Implicit multiplication: e.g. 2π, 2sin(30), 2(3), )(, Ans(2)
+            if (prev) {
+                const prevIsVal = ['num', 'const', 'var', 'pow', 'powernum', 'post'].includes(prev.type) || prev.val === ')';
+                const currStartsVal = ['const', 'var', 'fn'].includes(t.type) || t.val === '(';
+                if (prevIsVal && currStartsVal && !(prev.type === 'num' && t.type === 'num')) {
+                    out += '*';
+                }
+            }
+            out += t.val;
+        }
+
+        // Convert ^ to **
+        out = out.replace(/\^/g, '**');
+
+        // Convert nPr / nCr (supports integers & simple parenthesized operands)
+        out = out.replace(/(\d+(?:\.\d+)?|\([^()]+\))P(\d+(?:\.\d+)?|\([^()]+\))/g, 'nPr($1,$2)');
+        out = out.replace(/(\d+(?:\.\d+)?|\([^()]+\))C(\d+(?:\.\d+)?|\([^()]+\))/g, 'nCr($1,$2)');
+
+        // Convert postfix factorial x!
+        out = out.replace(/(\d+|\([^()]+\))!/g, 'fact($1)');
+
+        // Auto-close unmatched parentheses
+        let openCount = (out.match(/\(/g) || []).length;
+        let closeCount = (out.match(/\)/g) || []).length;
+        while (openCount > closeCount) {
+            out += ')';
+            closeCount++;
+        }
+        return out;
+    }
+
+    function evaluateCurrentSilent() {
+        if (tokens.length === 0) return lastRawResult !== null ? lastRawResult : 0;
+        try {
+            const expr = buildEvalString();
+            const Sin = x => Math.sin(toRad(x));
+            const Cos = x => Math.cos(toRad(x));
+            const Tan = x => {
+                const r = toRad(x);
+                const c = Math.cos(r);
+                if (Math.abs(c) < 1e-15) return NaN;
+                return Math.sin(r) / c;
+            };
+            const aSin = x => fromRad(Math.asin(x));
+            const aCos = x => fromRad(Math.acos(x));
+            const aTan = x => fromRad(Math.atan(x));
+            const res = Function(
+                'Sin','Cos','Tan','aSin','aCos','aTan','fact','nPr','nCr','logBase','vars','lastAnswer',
+                `"use strict"; return (${expr});`
+            )(Sin, Cos, Tan, aSin, aCos, aTan, fact, nPr, nCr, logBase, vars, lastAnswer);
+            return (typeof res === 'number' && Number.isFinite(res)) ? res : null;
+        } catch (e) {
+            return null;
+        }
     }
 
     function calculateResult() {
-        if(tokens.length === 0) return;
+        if (tokens.length === 0) return;
 
-        let evalString = "";
-        tokens.forEach(tok => {
-            evalString += tok.val;
-        });
-
-        let openCount = (evalString.match(/\(/g) || []).length;
-        let closeCount = (evalString.match(/\)/g) || []).length;
-        while(openCount > closeCount) {
-            evalString += ')';
-            openCount--;
-        }
+        displayAsFraction = false;
+        engExponent = null;
 
         try {
-            let result = Function('"use strict"; return (' + evalString + ')')();
-            if (isNaN(result) || !isFinite(result)) {
+            const evalString = buildEvalString();
+            const Sin = x => Math.sin(toRad(x));
+            const Cos = x => Math.cos(toRad(x));
+            const Tan = x => {
+                const r = toRad(x);
+                const c = Math.cos(r);
+                if (Math.abs(c) < 1e-15) return NaN;
+                return Math.sin(r) / c;
+            };
+            const aSin = x => fromRad(Math.asin(x));
+            const aCos = x => fromRad(Math.acos(x));
+            const aTan = x => fromRad(Math.atan(x));
+
+            let result = Function(
+                'Sin','Cos','Tan','aSin','aCos','aTan','fact','nPr','nCr','logBase','vars','lastAnswer',
+                `"use strict"; return (${evalString});`
+            )(Sin, Cos, Tan, aSin, aCos, aTan, fact, nPr, nCr, logBase, vars, lastAnswer);
+
+            if (typeof result !== 'number' || isNaN(result) || !isFinite(result)) {
                 document.getElementById('display-output').innerText = "Math ERROR";
+                lastRawResult = null;
             } else {
-                if (!Number.isInteger(result)) {
-                    result = parseFloat(result.toFixed(9));
-                }
-                document.getElementById('display-output').innerText = result;
+                // Clean floating-point noise like sin(30) = 0.49999999999999994
+                if (Math.abs(result) < 1e-12) result = 0;
+                else result = parseFloat(result.toPrecision(12));
+
                 lastAnswer = result;
+                lastRawResult = result;
+                document.getElementById('display-output').innerText = formatNumber(result);
+
+                // Save to history
+                history.unshift(JSON.parse(JSON.stringify(tokens)));
+                if (history.length > 20) history.pop();
+                historyIndex = -1;
             }
         } catch (e) {
             document.getElementById('display-output').innerText = "Syntax ERROR";
+            lastRawResult = null;
         }
     }
 
-    // Init display cursor
+    // Desktop keyboard support
+    document.addEventListener('keydown', e => {
+        if (e.key >= '0' && e.key <= '9') pressNum(e.key);
+        else if (e.key === '.') pressNum('.');
+        else if (['+','-','*','/'].includes(e.key)) pressOp(e.key);
+        else if (e.key === '(') handleSciKey('bracket-open');
+        else if (e.key === ')') handleSciKey('bracket-close');
+        else if (e.key === '^') handleSciKey('power');
+        else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculateResult(); }
+        else if (e.key === 'Backspace') pressDelete();
+        else if (e.key === 'Escape') pressAC();
+        else if (e.key === 'ArrowLeft') moveCursor('left');
+        else if (e.key === 'ArrowRight') moveCursor('right');
+        else if (e.key === 'ArrowUp') moveCursor('up');
+        else if (e.key === 'ArrowDown') moveCursor('down');
+    });
+
+    // Init display cursor & indicators
+    updateIndicators();
     renderInput();
 </script>
 </body>
