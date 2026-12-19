@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="3d-glass">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -11,9 +11,9 @@
         /* ========== THEME VARIABLES ========== */
         :root, [data-theme="3d-glass"] {
             --bg-grad: linear-gradient(135deg, #a8edea 0%, #b5f0e0 50%, #88d8c0 100%);
-            --glass-bg: rgba(255, 255, 255, 0.32);
-            --glass-border: rgba(255, 255, 255, 0.65);
-            --glass-shadow: 0 8px 32px rgba(0, 70, 60, 0.12);
+            --glass-bg: rgba(255, 255, 255, 0.34);
+            --glass-border: rgba(255, 255, 255, 0.68);
+            --glass-shadow: 0 8px 32px rgba(0, 70, 60, 0.14);
             --text-main: #004d40;
             --text-sub: #00695c;
             --accent: #00897b;
@@ -21,13 +21,14 @@
             --danger: #ff6b6b;
             --success: #00b894;
             --warning: #ffb74d;
-            --game-bg: #004d40;
+            --game-bg: #042f2e;
+            --th-bg: #c6f2e8;
         }
 
         [data-theme="modern-2x2"] {
             --bg-grad: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            --glass-bg: rgba(255, 255, 255, 0.5);
-            --glass-border: rgba(255, 255, 255, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.52);
+            --glass-border: rgba(255, 255, 255, 0.85);
             --text-main: #44403c;
             --text-sub: #78716c;
             --accent: #fb923c;
@@ -35,13 +36,14 @@
             --danger: #ef4444;
             --success: #22c55e;
             --warning: #f59e0b;
-            --game-bg: #44403c;
+            --game-bg: #292524;
+            --th-bg: #fde2cf;
         }
 
         [data-theme="dark-neon"] {
             --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --glass-bg: rgba(30, 41, 59, 0.7);
-            --glass-border: rgba(148, 163, 184, 0.2);
+            --glass-bg: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(148, 163, 184, 0.25);
             --text-main: #f1f5f9;
             --text-sub: #94a3b8;
             --accent: #60a5fa;
@@ -49,166 +51,222 @@
             --danger: #f43f5e;
             --success: #34d399;
             --warning: #fbbf24;
-            --game-bg: #09090d;
+            --game-bg: #070b14;
+            --th-bg: #1e293b;
+        }
+
+        [data-theme="midnight-dark"] {
+            --bg-grad: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+            --glass-bg: rgba(15, 23, 42, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --accent: #38bdf8;
+            --accent-light: #7dd3fc;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #fbbf24;
+            --game-bg: #030712;
+            --th-bg: #0f172a;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
-          font-family: system-ui, -apple-system, sans-serif;
-          background: var(--bg-grad); background-size: 100% 200%;
-          animation: bgFloat 20s ease infinite;
-          color: var(--text-main); height: 100dvh; width: 100vw;
-          display: flex; justify-content: center; align-items: center;
-          overflow: hidden; touch-action: manipulation;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg-grad); background-size: 100% 200%;
+            animation: bgFloat 20s ease infinite;
+            color: var(--text-main); height: 100vh; height: 100dvh; width: 100vw;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; touch-action: manipulation; user-select: none;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
         }
-        @keyframes bgFloat { 0% { background-position: 0% 0%; } 50% { background-position: 0% 100%; } 100% { background-position: 0% 0%; } }
+        @keyframes bgFloat { 0%,100% { background-position: 0 0; } 50% { background-position: 0 100%; } }
 
         .app-container {
-          width: 100vw; max-width: 480px; height: 100dvh;
-          display: flex; flex-direction: column;
-          background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border-radius: 16px; border: 1px solid var(--glass-border);
-          box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+            width: 100vw; max-width: 480px; height: 100%;
+            display: flex; flex-direction: column;
+            background: rgba(255,255,255,0.06); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 16px; border: 1px solid var(--glass-border);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18); overflow: hidden;
         }
 
         header {
-          padding: 10px 12px; text-align: center; flex-shrink: 0;
-          background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
-          border-bottom: 1px solid var(--glass-border);
-          position: relative;
+            padding: 10px 12px; text-align: center; flex-shrink: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+            border-bottom: 1px solid var(--glass-border); position: relative;
         }
-        header h1 { font-size: 1.2rem; font-weight: 800; color: var(--text-main); }
+        header h1 { font-size: 1.15rem; font-weight: 800; color: var(--text-main); line-height: 34px; }
 
-        .back-btn {
-            position: absolute; left: 10px; top: 10px;
-            text-decoration: none; background: rgba(255,255,255,0.3);
-            width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
-            border-radius: 10px; color: var(--text-main); font-weight: bold; border: 1px solid var(--glass-border);
-            z-index: 10;
+        .icon-btn {
+            position: absolute; top: 10px; text-decoration: none;
+            background: rgba(255,255,255,0.32); width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px; color: var(--text-main); font-weight: bold;
+            border: 1px solid var(--glass-border); z-index: 10; cursor: pointer;
+            transition: transform 0.15s;
         }
+        .icon-btn:active { transform: scale(0.92); }
+        #btn-back { left: 10px; }
+        #btn-mute { right: 10px; }
 
-        .stats-row { display: flex; justify-content: space-between; margin-top: 8px; font-weight: 700; align-items: center; width: 100%; gap: 6px; }
-        .stat-badge { background: var(--glass-bg); padding: 4px 8px; border-radius: 20px; font-size: 0.75rem; border: 1px solid var(--glass-border); flex: 1; text-align: center; white-space: nowrap; }
+        .stats-row { display: flex; justify-content: space-between; margin-top: 6px; font-weight: 700; align-items: center; width: 100%; gap: 5px; }
+        .stat-badge { background: var(--glass-bg); padding: 4px 7px; border-radius: 20px; font-size: 0.73rem; border: 1px solid var(--glass-border); white-space: nowrap; }
+        .stat-badge.urgent { color: var(--danger); animation: pulseUrgent 0.55s ease-in-out infinite alternate; }
+        @keyframes pulseUrgent { to { transform: scale(1.1); } }
+        .stat-badge.bump { animation: bump 0.32s cubic-bezier(0.3, 1.8, 0.5, 1); }
+        @keyframes bump { 45% { transform: scale(1.25); } }
 
-        .timer-container { flex: 2; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; margin: 0 2px; }
-        #timer-bar { height: 100%; width: 100%; background: var(--success); transition: width 1s linear; }
+        .timer-container { flex: 1; min-width: 28px; height: 8px; background: rgba(0,0,0,0.16); border-radius: 4px; overflow: hidden; }
+        #timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--success), var(--accent)); transition: width 0.4s linear; }
+        #timer-bar.low { background: var(--danger); }
 
         .screens-wrapper { flex: 1; position: relative; overflow: hidden; }
         .screen {
-          position: absolute; inset: 0; padding: 16px;
-          display: flex; flex-direction: column; gap: 12px;
-          opacity: 0; transform: translateY(15px); pointer-events: none;
-          transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-          align-items: center; overflow-y: auto;
+            position: absolute; inset: 0; padding: 14px;
+            display: none; flex-direction: column; gap: 11px;
+            align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            animation: screenIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .screen.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .screen.active { display: flex; }
+        @keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
         .glass-card {
-          background: var(--glass-bg); border: 1px solid var(--glass-border);
-          border-radius: 24px; padding: 16px; width: 100%;
-          box-shadow: var(--glass-shadow);
-          display: flex; flex-direction: column; align-items: center; gap: 12px;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 15px; width: 100%;
+            box-shadow: var(--glass-shadow);
+            display: flex; flex-direction: column; align-items: center; gap: 11px;
         }
+
+        .hero-bubbles { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+        .hero-bubbles span {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), var(--c) 65%);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+            animation: bobHero 2.6s ease-in-out infinite;
+            animation-delay: calc(var(--i) * -0.45s);
+        }
+        @keyframes bobHero { 50% { transform: translateY(-9px) scale(1.08); } }
 
         .input-glass {
             width: 100%; padding: 12px; border-radius: 14px;
-            border: 1px solid var(--glass-border);
-            background: rgba(255,255,255,0.3);
-            color: var(--text-main); font-size: 0.95rem;
-            outline: none; text-align: center; font-weight: 600;
+            border: 1px solid var(--glass-border); background: rgba(255,255,255,0.32);
+            color: var(--text-main); font-size: 0.95rem; outline: none; text-align: center; font-weight: 600;
         }
+        .input-glass option { color: #0f172a; }
+        .shake-x { animation: shakeX 0.38s; }
+        @keyframes shakeX { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
 
         .btn {
-          min-height: 50px; width: 100%; padding: 0 20px;
-          font-size: 1rem; font-weight: 700; border: none; border-radius: 14px;
-          background: rgba(255,255,255,0.8); color: var(--text-main);
-          cursor: pointer; transition: all 0.2s;
-          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-          border: 1px solid var(--glass-border);
+            min-height: 48px; width: 100%; padding: 0 18px;
+            font-size: 0.98rem; font-weight: 700; border-radius: 14px;
+            background: rgba(255,255,255,0.82); color: var(--text-main);
+            cursor: pointer; transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.09); border: 1px solid var(--glass-border);
         }
-        .btn.primary { background: var(--accent); color: white; border: none; }
-        .btn.secondary { background: rgba(255, 255, 255, 0.3); color: var(--text-main); }
-        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: #fff; border: none; }
+        .btn.secondary { background: rgba(255,255,255,0.35); color: var(--text-main); }
+        .btn:hover { filter: brightness(1.06); }
+        .btn:active { transform: scale(0.96); }
 
         /* Game Canvas */
         #canvas-wrapper {
             position: relative; width: 100%;
-            border: 4px solid var(--glass-border);
-            border-radius: 16px; overflow: hidden;
-            background: var(--game-bg);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid var(--glass-border); border-radius: 18px; overflow: hidden;
+            background: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.08), transparent 65%), var(--game-bg);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.35); touch-action: none;
         }
+        #canvas-wrapper.shake { animation: wrapShake 0.36s; }
+        @keyframes wrapShake { 15%,55% { transform: translate(-5px, 2px); } 35%,75% { transform: translate(5px, -2px); } }
         canvas { display: block; width: 100%; height: auto; aspect-ratio: 440 / 560; }
 
-        #level-banner {
-            display: none; position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%); background: rgba(0,0,0,0.8);
-            color: var(--success); padding: 15px 30px; border-radius: 12px;
-            font-size: 1.5rem; font-weight: 900; border: 2px solid var(--success);
-            z-index: 10; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        .game-bar { display: flex; gap: 8px; width: 100%; align-items: center; }
+        .game-bar .btn { min-height: 40px; font-size: 0.85rem; flex: 1; }
+        .combo-pill {
+            padding: 8px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 800;
+            background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--warning);
+            white-space: nowrap; transition: transform 0.2s;
         }
+        .combo-pill.hot { background: rgba(255,183,77,0.22); border-color: var(--warning); transform: scale(1.06); }
+
+        #level-banner {
+            display: none; position: absolute; top: 44%; left: 50%;
+            transform: translate(-50%, -50%); background: rgba(2,6,23,0.88);
+            color: var(--success); padding: 16px 28px; border-radius: 16px;
+            font-size: 1.4rem; font-weight: 900; border: 2px solid var(--success);
+            z-index: 10; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+        }
+        #level-banner.show { display: block; animation: popIn 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes popIn { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 
         /* Leaderboard */
-        .leaderboard { width: 100%; max-height: 50vh; overflow-y: auto; border-radius: 16px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); -webkit-overflow-scrolling: touch; }
+        .leaderboard { width: 100%; max-height: 52vh; overflow-y: auto; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--glass-bg); -webkit-overflow-scrolling: touch; }
         .leaderboard table { width: 100%; border-collapse: collapse; }
-        .leaderboard th, .leaderboard td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem; }
-        .leaderboard th { font-weight: 800; color: var(--accent); text-transform: uppercase; font-size: 0.7rem; background: rgba(255,255,255,0.05); }
+        .leaderboard th, .leaderboard td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--glass-border); font-size: 0.85rem; }
+        .leaderboard th { font-weight: 800; color: var(--accent); text-transform: uppercase; font-size: 0.72rem; position: sticky; top: 0; background: var(--th-bg); z-index: 2; }
+        .leaderboard tr.me td { background: rgba(0,184,148,0.16); }
 
         .bottom-nav {
-          height: 65px; display: flex; background: rgba(255,255,255,0.7);
-          border-top: 1px solid var(--glass-border); backdrop-filter: blur(10px); flex-shrink: 0;
+            height: 62px; display: flex; background: rgba(255,255,255,0.75);
+            border-top: 1px solid var(--glass-border); backdrop-filter: blur(12px); flex-shrink: 0;
         }
         .nav-btn {
-          flex: 1; border: none; background: none; font-size: 0.8rem; font-weight: 700;
-          display: flex; flex-direction: column; align-items: center; justify-content: center;
-          color: var(--text-sub); gap: 4px;
+            flex: 1; border: none; background: none; font-size: 0.8rem; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-sub); gap: 3px; cursor: pointer;
         }
         .nav-btn.active { color: var(--accent); }
 
-        .firebase-status { font-size: 11px; color: var(--accent); text-align: center; font-weight: 800; margin-bottom: 10px; }
+        .firebase-status { font-size: 11px; color: var(--accent); text-align: center; font-weight: 800; }
 
         .modal-overlay {
-          position: absolute; inset: 0; background: rgba(0,0,0,0.5);
-          display: none; justify-content: center; align-items: center; z-index: 100;
-          backdrop-filter: blur(8px);
+            position: absolute; inset: 0; background: rgba(2,6,23,0.58);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+            backdrop-filter: blur(8px); padding: 16px;
         }
         .modal-overlay.active { display: flex; }
         .modal-box {
-          background: var(--glass-bg); padding: 25px; border-radius: 30px; width: 85%;
-          max-width: 360px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.2);
-          border: 1px solid var(--glass-border); backdrop-filter: blur(20px);
+            background: var(--glass-bg); padding: 24px 20px; border-radius: 28px; width: 100%;
+            max-width: 360px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.28);
+            border: 1px solid var(--glass-border); backdrop-filter: blur(22px);
+            animation: modalPop 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
         }
+        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        @media (min-width: 520px) { .app-container { max-height: 860px; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
 <div class="app-container">
     <header>
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <a href="games.html" class="back-btn">⬅</a>
+            <a href="games.html" class="icon-btn" id="btn-back" aria-label="Back">⬅</a>
             <h1 id="game-title">EKA Bubble Pop</h1>
-            <div style="width:34px;"></div>
+            <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle sound">🔊</button>
         </div>
         <div id="game-stats-container" style="display:none; width: 100%; margin-top: 6px;">
             <div class="stats-row">
-                <span class="stat-badge" id="disp-timer" style="flex: 0 0 auto; min-width: 50px;">⏱️ 240s</span>
+                <span class="stat-badge" id="disp-timer">⏱️ 240s</span>
                 <div class="timer-container"><div id="timer-bar"></div></div>
-                <span class="stat-badge" id="level-indicator">LV1</span>
-                <span class="stat-badge" id="ammo-indicator" style="color:var(--danger)">🔵 100</span>
+                <span class="stat-badge" id="level-indicator">LV 1</span>
+                <span class="stat-badge" id="ammo-indicator" style="color:var(--danger)">🔴 100</span>
                 <span class="stat-badge" id="score">🌟 0</span>
-                <div style="display:flex; gap:4px; flex-shrink:0;">
-                    <button id="btn-restart-game" class="btn secondary" style="min-height: 30px; width: 32px; padding: 0; font-size: 0.8rem; border-radius: 8px;">🔄</button>
-                    <button id="btn-pause-game" class="btn" style="min-height: 30px; width: 32px; padding: 0; font-size: 0.8rem; border-radius: 8px;">⏸️</button>
-                </div>
             </div>
         </div>
     </header>
 
     <div class="screens-wrapper">
         <section id="screen-welcome" class="screen active">
-            <div style="font-size: 2.2rem; font-weight: 900; color: var(--accent); text-align: center; margin: 20px 0; letter-spacing: 1px;">BUBBLE POP</div>
+            <div class="hero-bubbles" aria-hidden="true">
+                <span style="--i:0;--c:#ff3366"></span>
+                <span style="--i:1;--c:#33ff66"></span>
+                <span style="--i:2;--c:#3366ff"></span>
+                <span style="--i:3;--c:#ffb74d"></span>
+                <span style="--i:4;--c:#cc33ff"></span>
+            </div>
+            <div style="font-size: 2.1rem; font-weight: 900; color: var(--accent); text-align: center; letter-spacing: 1px;">BUBBLE POP</div>
 
             <div class="glass-card">
                 <input type="text" id="playerName" class="input-glass" placeholder="Enter Player Name" maxlength="15">
@@ -225,37 +283,44 @@
                     <option value="3d-glass">🎨 3D Glass</option>
                     <option value="modern-2x2">🎨 Modern</option>
                     <option value="dark-neon">🎨 Neon</option>
+                    <option value="midnight-dark">🎨 Midnight</option>
                 </select>
 
-                <button id="btn-start" class="btn primary">🚀 START MISSION</button>
+                <button id="btn-start" class="btn primary" type="button">🚀 START MISSION</button>
                 <div style="display: flex; gap: 8px; width: 100%;">
-                    <button class="btn" style="flex: 1;" onclick="showLeaderboard('top')">🏆 LEADERBOARD</button>
-                    <button class="btn" style="flex: 1;" onclick="navTo('screen-help')">📖 HELP</button>
+                    <button class="btn" style="flex: 1;" type="button" onclick="showLeaderboard('top')">🏆 LEADERBOARD</button>
+                    <button class="btn" style="flex: 1;" type="button" onclick="navTo('screen-help')">📖 HELP</button>
                 </div>
             </div>
-            <div id="firebaseStatus" class="firebase-status" style="margin-top: 15px;">Connecting...</div>
+            <div id="firebaseStatus" class="firebase-status">Connecting...</div>
         </section>
 
-        <section id="screen-game" class="screen" style="padding: 10px 10px; justify-content: center;">
+        <section id="screen-game" class="screen" style="padding: 8px 10px; justify-content: center;">
             <div id="canvas-wrapper">
                 <div id="level-banner">LEVEL COMPLETE!</div>
                 <canvas id="gameCanvas" width="440" height="560"></canvas>
             </div>
+            <div class="game-bar">
+                <button id="btn-swap-bubble" class="btn secondary" type="button">🔀 Swap</button>
+                <span class="combo-pill" id="combo-pill">🔥 0x</span>
+                <button id="btn-restart-game" class="btn secondary" style="flex:0 0 46px;padding:0" type="button" title="Restart">🔄</button>
+                <button id="btn-pause-game" class="btn" style="flex:0 0 46px;padding:0" type="button" title="Pause">⏸️</button>
+            </div>
         </section>
 
         <section id="screen-leaderboard" class="screen">
-            <h2 style="margin: 10px 0;">🏆 Global Rankings</h2>
-            <div style="display: flex; gap: 8px; margin-bottom: 10px; width: 98%;">
-                <button class="btn" style="flex: 1; min-height: 40px; font-size: 0.8rem;" id="btnTop15" onclick="showLeaderboard('top')">Top 15</button>
-                <button class="btn" style="flex: 1; min-height: 40px; font-size: 0.8rem; opacity: 0.6;" id="btnRecent60" onclick="showLeaderboard('recent')">Recent 60</button>
+            <h2 style="margin: 6px 0;">🏆 Global Rankings</h2>
+            <div style="display: flex; gap: 8px; width: 100%;">
+                <button class="btn" style="flex: 1; min-height: 40px; font-size: 0.82rem;" id="btnTop15" type="button" onclick="showLeaderboard('top')">Top 15</button>
+                <button class="btn" style="flex: 1; min-height: 40px; font-size: 0.82rem; opacity: 0.65;" id="btnRecent60" type="button" onclick="showLeaderboard('recent')">Recent 60</button>
             </div>
             <div class="leaderboard">
                 <table>
                     <thead>
                     <tr>
-                        <th style="width: 40%">Player</th>
-                        <th style="width: 30%">Score</th>
-                        <th style="width: 30%">Date</th>
+                        <th style="width: 44%">Player</th>
+                        <th style="width: 28%">Score</th>
+                        <th style="width: 28%">Date</th>
                     </tr>
                     </thead>
                     <tbody id="leaderboardBody">
@@ -263,37 +328,49 @@
                     </tbody>
                 </table>
             </div>
-            <button class="btn primary" style="margin-top:20px;" onclick="navTo('screen-welcome')">Back to Menu</button>
+            <button class="btn primary" type="button" onclick="navTo('screen-welcome')">Back to Menu</button>
         </section>
 
         <section id="screen-help" class="screen">
             <div class="glass-card">
                 <h2>📖 How to Play</h2>
                 <ul style="text-align:left; font-size:0.9rem; padding:10px; display:flex; flex-direction:column; gap:10px; color:var(--text-sub);">
-                    <li>🎯 <b>Aim:</b> Tap or move your finger to aim the bubble.</li>
-                    <li>💥 <b>Pop:</b> Match 3 or more bubbles of the same color to pop them.</li>
-                    <li>🎈 <b>Drop:</b> Popping bubbles will also drop any bubbles hanging from them.</li>
-                    <li>🚀 <b>Level Up:</b> Clear all bubbles to reach the next stage.</li>
+                    <li>🎯 <b>Aim &amp; Bank:</b> Drag to preview wall bounces, release to fire.</li>
+                    <li>🔀 <b>Swap:</b> Tap <b>Swap</b>, right-click, or press <b>Space</b> to switch bubbles.</li>
+                    <li>💥 <b>Combos:</b> Match 3+ same-color bubbles for streak bonuses.</li>
+                    <li>🎈 <b>Drop:</b> Detached bubbles fall with physics for bonus points.</li>
                 </ul>
-                <button class="btn primary" onclick="navTo('screen-game')">Got it!</button>
+                <button class="btn primary" type="button" onclick="navTo('screen-game')">Got it!</button>
             </div>
         </section>
     </div>
 
     <nav class="bottom-nav">
-        <button class="nav-btn active" data-target="screen-welcome">🏠 Menu</button>
-        <button class="nav-btn" data-target="screen-game">🎮 Play</button>
-        <button class="nav-btn" data-target="screen-leaderboard">🏆 Rank</button>
+        <button class="nav-btn active" data-target="screen-welcome" type="button">🏠 Menu</button>
+        <button class="nav-btn" data-target="screen-game" type="button">🎮 Play</button>
+        <button class="nav-btn" data-target="screen-leaderboard" type="button">🏆 Rank</button>
     </nav>
 
     <div class="modal-overlay" id="modal-end">
         <div class="modal-box">
-            <h2 id="modal-title" style="color:var(--accent); margin-bottom:10px;">MISSION OVER</h2>
-            <p id="modal-msg" style="margin-bottom:20px;">Score: 0</p>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-                <button id="btn-save-score" class="btn primary">💾 Save to Leaderboard</button>
-                <button class="btn secondary" onclick="UI.modal.classList.remove('active'); startGame();">🔄 Play Again</button>
-                <button class="btn" onclick="UI.modal.classList.remove('active'); navTo('screen-welcome');">🏠 Menu</button>
+            <h2 id="modal-title" style="color:var(--accent); margin-bottom:8px;">MISSION OVER</h2>
+            <p id="modal-msg" style="margin-bottom:16px; font-weight:700;">Score: 0</p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+                <button id="btn-save-score" class="btn primary" type="button">💾 Save to Leaderboard</button>
+                <button class="btn secondary" type="button" onclick="UI.modal.classList.remove('active'); startGame();">🔄 Play Again</button>
+                <button class="btn" type="button" onclick="UI.modal.classList.remove('active'); navTo('screen-welcome');">🏠 Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-pause">
+        <div class="modal-box">
+            <h2 style="color:var(--accent); margin-bottom:8px;">⏸️ Paused</h2>
+            <p style="margin-bottom:16px; opacity:0.85;">Take a breather — timer is frozen.</p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+                <button class="btn primary" type="button" onclick="resumeGame()">▶ Resume</button>
+                <button class="btn secondary" type="button" onclick="closePause(); startGame();">🔄 Restart Level</button>
+                <button class="btn" type="button" onclick="closePause(); navTo('screen-welcome');">🏠 Main Menu</button>
             </div>
         </div>
     </div>
@@ -305,9 +382,11 @@
 <script>
     const UI = {
         canvas: document.getElementById("gameCanvas"),
+        wrapper: document.getElementById("canvas-wrapper"),
         score: document.getElementById("score"),
         level: document.getElementById("level-indicator"),
         ammo: document.getElementById("ammo-indicator"),
+        combo: document.getElementById("combo-pill"),
         banner: document.getElementById("level-banner"),
         playerName: document.getElementById("playerName"),
         ageSelector: document.getElementById("age-selector"),
@@ -318,13 +397,43 @@
         statsContainer: document.getElementById("game-stats-container"),
         gameTitle: document.getElementById("game-title"),
         modal: document.getElementById("modal-end"),
+        pauseModal: document.getElementById("modal-pause"),
         timerDisp: document.getElementById("disp-timer"),
-        timerBar: document.getElementById("timer-bar")
+        timerBar: document.getElementById("timer-bar"),
+        muteBtn: document.getElementById("btn-mute")
     };
-
     const ctx = UI.canvas.getContext("2d");
 
-    // Firebase Config
+    // Sound effects (Web Audio)
+    let audioCtx = null, muted = localStorage.getItem('eka_bubble_mute') === '1';
+    function tone(freq, dur, type = 'sine', vol = 0.08, to = null, delay = 0) {
+        if (muted) return;
+        try {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t = audioCtx.currentTime + delay;
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+        } catch (e) {}
+    }
+    const SFX = {
+        shoot: () => tone(340, 0.11, 'triangle', 0.07, 740),
+        swap: () => tone(520, 0.07, 'sine', 0.06, 680),
+        pop: (combo) => {
+            const base = 460 + Math.min(combo, 6) * 75;
+            tone(base, 0.14, 'triangle', 0.09, base * 1.45);
+            tone(base * 1.5, 0.16, 'sine', 0.06, base * 1.9, 0.05);
+        },
+        snap: () => tone(210, 0.06, 'sine', 0.05, 130),
+        clear: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'sine', 0.09, null, i * 0.09)),
+        over: () => tone(210, 0.45, 'sawtooth', 0.09, 65)
+    };
+    function updateMuteUI() { UI.muteBtn.textContent = muted ? '🔇' : '🔊'; }
+
+    // Firebase Config (matches scores_bubble schema)
     const firebaseConfig = {
         apiKey: "AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",
         authDomain: "eka-sir.firebaseapp.com",
@@ -335,10 +444,7 @@
         appId: "1:1022804634776:web:4c547efa80d625885734ed",
         measurementId: "G-5P543VP1EZ"
     };
-
-    let firebaseDB = null;
-    let firebaseInitialized = false;
-
+    let firebaseDB = null, firebaseInitialized = false;
     function initFirebase() {
         try {
             firebase.initializeApp(firebaseConfig);
@@ -352,20 +458,16 @@
 
     async function saveScore() {
         if (!firebaseInitialized || score <= 0) return;
-        const name = UI.playerName.value.trim() || 'Anonymous';
+        const name = (UI.playerName.value.trim() || 'Anonymous').slice(0, 15);
         localStorage.setItem('eka_player_name', name);
         UI.btnSave.disabled = true;
         UI.btnSave.textContent = '⏳ SAVING...';
-
         try {
             await firebaseDB.ref('scores_bubble').push().set({
                 name, score, age: UI.ageSelector.value, timestamp: firebase.database.ServerValue.TIMESTAMP
             });
             UI.btnSave.textContent = '✅ SAVED!';
-            setTimeout(() => {
-                UI.modal.classList.remove('active');
-                showLeaderboard('top');
-            }, 1000);
+            setTimeout(() => { UI.modal.classList.remove('active'); showLeaderboard('top'); }, 900);
         } catch (e) {
             UI.btnSave.disabled = false;
             UI.btnSave.textContent = '❌ FAILED';
@@ -375,48 +477,49 @@
     function showLeaderboard(mode = 'top') {
         navTo('screen-leaderboard');
         const body = UI.leaderboardBody;
-        const btnTop = document.getElementById('btnTop15');
-        const btnRecent = document.getElementById('btnRecent60');
-
-        if (btnTop) btnTop.style.opacity = (mode === 'top') ? '1' : '0.6';
-        if (btnRecent) btnRecent.style.opacity = (mode === 'recent') ? '1' : '0.6';
-
+        const me = (UI.playerName.value.trim() || '').toLowerCase();
+        document.getElementById('btnTop15').style.opacity = mode === 'top' ? '1' : '0.65';
+        document.getElementById('btnRecent60').style.opacity = mode === 'recent' ? '1' : '0.65';
         body.innerHTML = '<tr><td colspan="3" style="text-align:center">Syncing...</td></tr>';
-        if (!firebaseInitialized) return;
-
-        let q = firebaseDB.ref('scores_bubble');
-        if (mode === 'top') q = q.orderByChild('score').limitToLast(15);
-        else q = q.limitToLast(60);
-
+        if (!firebaseInitialized) { body.innerHTML = '<tr><td colspan="3" style="text-align:center">Offline mode.</td></tr>'; return; }
+        const q = mode === 'top' ? firebaseDB.ref('scores_bubble').orderByChild('score').limitToLast(15) : firebaseDB.ref('scores_bubble').limitToLast(60);
         q.once('value').then(snap => {
-            let list = [];
-            snap.forEach(c => { let d = c.val(); d.key = c.key; list.push(d); });
-            if (mode === 'top') list.sort((a,b) => b.score - a.score);
-            else list.sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-            body.innerHTML = list.length ? list.map(item => {
+            const list = [];
+            snap.forEach(c => list.push(c.val()));
+            if (mode === 'top') list.sort((a, b) => b.score - a.score);
+            else list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const medals = ['🥇', '🥈', '🥉'];
+            body.innerHTML = list.length ? list.map((item, i) => {
                 const date = item.timestamp ? new Date(item.timestamp).toLocaleDateString() : 'N/A';
-                return `<tr><td><b>${item.name || 'Anon'}</b><br><small>${item.age || ''}</small></td><td style="font-weight:bold;color:var(--accent)">${item.score}</td><td style="font-size: 0.7rem; opacity: 0.7;">${date}</td></tr>`;
-            }).join('') : '<tr><td colspan="3">No records.</td></tr>';
+                const mine = me && (item.name || '').toLowerCase() === me ? ' class="me"' : '';
+                const rank = mode === 'top' && i < 3 ? medals[i] + ' ' : '';
+                return `<tr${mine}><td><b>${rank}${item.name || 'Anon'}</b><br><small style="opacity:.7">${item.age || ''}</small></td><td style="font-weight:800;color:var(--accent)">${item.score}</td><td style="font-size:.72rem;opacity:.72">${date}</td></tr>`;
+            }).join('') : '<tr><td colspan="3" style="text-align:center">No records yet.</td></tr>';
         });
     }
 
-    function setTheme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('eka_wordguess_theme', t); }
+    function setTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        UI.themeSelect && (UI.themeSelect.value = t);
+        localStorage.setItem('eka_wordguess_theme', t);
+        const colors = { '3d-glass': '#a8edea', 'modern-2x2': '#fcb69f', 'dark-neon': '#0f172a', 'midnight-dark': '#020617' };
+        document.querySelector('meta[name=theme-color]').content = colors[t] || '#a8edea';
+    }
+    UI.themeSelect = document.getElementById('theme-select');
 
-    // Timer logic
+    // Timer
     let timeLeft = 240, maxTime = 240, timerInterval = null;
-
     function updateTimerUI() {
         UI.timerDisp.textContent = `⏱️ ${timeLeft}s`;
         const pct = (timeLeft / maxTime) * 100;
         UI.timerBar.style.width = pct + '%';
-        UI.timerBar.style.background = pct < 25 ? 'var(--danger)' : 'var(--success)';
+        UI.timerBar.classList.toggle('low', pct < 25);
+        UI.timerDisp.classList.toggle('urgent', timeLeft <= 20 && timeLeft > 0);
     }
-
     function startTimer() {
         clearInterval(timerInterval);
         timerInterval = setInterval(() => {
-            if (!gameActive || isLevelTransitioning) return;
+            if (!gameActive || isPaused || isLevelTransitioning) return;
             timeLeft--;
             updateTimerUI();
             if (timeLeft <= 0) endGame("TIME'S UP! ⏰");
@@ -424,27 +527,39 @@
     }
 
     // Game Core
-    const BUBBLE_RADIUS = 20;
-    const NUM_COLS = 10;
-    const NUM_ROWS = 14;
-    const TILE_WIDTH = BUBBLE_RADIUS * 2;
-    const TILE_HEIGHT = 34.64;
+    const BUBBLE_RADIUS = 20, NUM_COLS = 10, NUM_ROWS = 14, TILE_WIDTH = 40, TILE_HEIGHT = 34.64;
     const COLORS = [null, "#ff3366", "#33ff66", "#3366ff", "#ffff33", "#ff9933", "#cc33ff"];
-
-    let score = 0, currentLevel = 1, ammoLeft = 100, grid = Array.from({length: NUM_ROWS}, () => new Array(NUM_COLS).fill(0)), particles = [], isLevelTransitioning = false, gameActive = false;
-    let bullet = null, isMoving = false, currentTileColor = "#ff3366", inputX = 220, inputY = 0, isPressing = false;
-    const shooter = { x: 220, y: 520 };
-
     const FIXED_LEVELS = {
         1: [[1,1,2,2,3,3,4,4,1,1],[2,2,3,3,4,4,1,1,2,0],[3,3,4,4,1,1,2,2,3,3]],
         2: [[5,5,1,1,6,6,2,2,5,5],[1,6,2,5,1,6,2,5,1,0],[6,6,5,5,4,4,3,3,6,6]],
         3: [[6,1,2,3,4,5,6,1,2,3],[4,5,6,1,2,3,4,5,6,0],[1,1,2,2,3,3,4,4,5,5],[2,2,3,3,4,4,5,5,6,0]]
     };
 
+    let score = 0, currentLevel = 1, ammoLeft = 100, streak = 0;
+    let grid = [], popAnim = [], fallingBubbles = [], particles = [], rings = [], floatTexts = [];
+    let isLevelTransitioning = false, gameActive = false, isPaused = false;
+    let bullet = null, isMoving = false, currentTileColor = "#ff3366", nextTileColor = "#33ff66";
+    let inputX = 220, inputY = 120, isAiming = false, shooterRecoil = 0, shooterAngle = -Math.PI / 2;
+    const shooter = { x: 220, y: 520 };
+
+    function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    function shakeBoard() { UI.wrapper.classList.remove('shake'); void UI.wrapper.offsetWidth; UI.wrapper.classList.add('shake'); }
+    function updateComboUI() {
+        UI.combo.textContent = `🔥 ${streak}x`;
+        UI.combo.classList.toggle('hot', streak >= 2);
+    }
+
     function startGame() {
-        score = 0; currentLevel = 1; ammoLeft = 100; timeLeft = 240;
+        const name = UI.playerName.value.trim();
+        if (!name) {
+            navTo('screen-welcome');
+            UI.playerName.classList.remove('shake-x'); void UI.playerName.offsetWidth; UI.playerName.classList.add('shake-x');
+            UI.playerName.focus(); return;
+        }
+        localStorage.setItem('eka_player_name', name);
+        score = 0; currentLevel = 1; ammoLeft = 100; streak = 0; timeLeft = 240; isPaused = false;
         UI.score.innerText = "🌟 0";
-        updateTimerUI();
+        updateComboUI(); updateTimerUI();
         loadLevel(1);
         navTo('screen-game');
         gameActive = true;
@@ -452,23 +567,30 @@
     }
 
     function loadLevel(num) {
-        grid = Array.from({length: NUM_ROWS}, () => new Array(NUM_COLS).fill(0));
-        let data = FIXED_LEVELS[num];
+        grid = Array.from({ length: NUM_ROWS }, () => new Array(NUM_COLS).fill(0));
+        popAnim = Array.from({ length: NUM_ROWS }, () => new Array(NUM_COLS).fill(0));
+        fallingBubbles = []; particles = []; rings = []; floatTexts = [];
+        const data = FIXED_LEVELS[num];
         if (!data) { endGame("🎉 GAME COMPLETE!"); return; }
         currentLevel = num;
-        UI.level.innerText = "LVL " + num;
-        ammoLeft = 100;
-        UI.ammo.innerText = "🔴 " + ammoLeft;
-        timeLeft = 240;
-        updateTimerUI();
-        for (let r=0; r<data.length; r++) for(let c=0; c<NUM_COLS; c++) if(data[r][c]>0) grid[r][c] = COLORS[data[r][c]];
-        currentTileColor = getActiveColors()[0];
-        isLevelTransitioning = false; UI.banner.style.display = "none";
+        UI.level.innerText = "LV " + num;
+        ammoLeft = 100; UI.ammo.innerText = "🔴 " + ammoLeft;
+        timeLeft = 240; updateTimerUI();
+        for (let r = 0; r < data.length; r++) {
+            for (let c = 0; c < NUM_COLS; c++) {
+                if (data[r][c] > 0) { grid[r][c] = COLORS[data[r][c]]; popAnim[r][c] = 1.25; }
+            }
+        }
+        const active = getActiveColors();
+        currentTileColor = active[0];
+        nextTileColor = active[Math.min(1, active.length - 1)];
+        isLevelTransitioning = false;
+        UI.banner.classList.remove('show');
     }
 
     function getActiveColors() {
-        let ac = [];
-        for(let r=0; r<NUM_ROWS; r++) for(let c=0; c<NUM_COLS; c++) if(grid[r][c] && !ac.includes(grid[r][c])) ac.push(grid[r][c]);
+        const ac = [];
+        for (let r = 0; r < NUM_ROWS; r++) for (let c = 0; c < NUM_COLS; c++) if (grid[r][c] && !ac.includes(grid[r][c])) ac.push(grid[r][c]);
         return ac.length ? ac : ["#ff3366", "#33ff66", "#3366ff"];
     }
 
@@ -478,169 +600,382 @@
         return { x, y: r * TILE_HEIGHT + BUBBLE_RADIUS + 5 };
     }
 
+    function swapBubbles() {
+        if (!gameActive || isPaused || isMoving) return;
+        [currentTileColor, nextTileColor] = [nextTileColor, currentTileColor];
+        shooterRecoil = 5;
+        SFX.swap();
+    }
+
+    function computeAimPath() {
+        let x = shooter.x, y = shooter.y - 10;
+        let dx = Math.cos(shooterAngle), dy = Math.sin(shooterAngle);
+        const pts = [{ x, y }], step = 8;
+        let hitPos = null;
+        for (let i = 0; i < 120; i++) {
+            x += dx * step; y += dy * step;
+            if (x <= BUBBLE_RADIUS) { x = BUBBLE_RADIUS; dx = Math.abs(dx); pts.push({ x, y }); }
+            else if (x >= 440 - BUBBLE_RADIUS) { x = 440 - BUBBLE_RADIUS; dx = -Math.abs(dx); pts.push({ x, y }); }
+            if (y <= 25) { hitPos = { x, y: 25 }; break; }
+            let collided = false;
+            for (let r = 0; r < NUM_ROWS; r++) {
+                for (let c = 0; c < NUM_COLS; c++) {
+                    if (grid[r][c]) {
+                        const p = getGridPos(r, c);
+                        if (Math.hypot(x - p.x, y - p.y) < BUBBLE_RADIUS * 1.72) { hitPos = { x, y }; collided = true; break; }
+                    }
+                }
+                if (collided) break;
+            }
+            if (collided) break;
+        }
+        if (hitPos) pts.push(hitPos);
+        return { pts, hitPos };
+    }
+
     function fire() {
-        if (isMoving || inputY >= shooter.y || isLevelTransitioning || ammoLeft <= 0 || !gameActive) return;
-        const angle = Math.atan2(inputY - shooter.y, inputX - shooter.x);
-        bullet = { x: shooter.x, y: shooter.y, dx: Math.cos(angle)*15, dy: Math.sin(angle)*15, color: currentTileColor };
-        isMoving = true; ammoLeft--; UI.ammo.innerText = "🔴 " + ammoLeft;
+        if (isMoving || isPaused || isLevelTransitioning || ammoLeft <= 0 || !gameActive) return;
+        if (shooterAngle > -0.18 || shooterAngle < -Math.PI + 0.18) return;
+        bullet = { x: shooter.x, y: shooter.y, dx: Math.cos(shooterAngle) * 16, dy: Math.sin(shooterAngle) * 16, color: currentTileColor, trail: [] };
+        isMoving = true; shooterRecoil = 11;
+        ammoLeft--; UI.ammo.innerText = "🔴 " + ammoLeft;
+        SFX.shoot();
     }
 
     function update() {
-        if (!gameActive) return;
-        particles.forEach((p, i) => { p.x += p.dx; p.y += p.dy; p.alpha -= 0.025; if(p.alpha<=0) particles.splice(i,1); });
-        if (!isMoving || !bullet) return;
+        shooterRecoil *= 0.82;
+        for (let r = 0; r < NUM_ROWS; r++) {
+            for (let c = 0; c < NUM_COLS; c++) {
+                if (popAnim[r][c] > 0) popAnim[r][c] = Math.max(0, popAnim[r][c] - 0.06);
+            }
+        }
+        for (let i = fallingBubbles.length - 1; i >= 0; i--) {
+            const f = fallingBubbles[i];
+            f.x += f.vx; f.y += f.vy; f.vy += 0.45; f.rot += f.vr; f.alpha -= 0.015;
+            if (f.y > 600 || f.alpha <= 0) fallingBubbles.splice(i, 1);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.dx; p.y += p.dy; p.dy += 0.14; p.alpha -= 0.026;
+            if (p.alpha <= 0) particles.splice(i, 1);
+        }
+        for (let i = rings.length - 1; i >= 0; i--) {
+            const rg = rings[i]; rg.r += 2.6; rg.alpha -= 0.045;
+            if (rg.alpha <= 0) rings.splice(i, 1);
+        }
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+            const ft = floatTexts[i]; ft.y -= 1.1; ft.alpha -= 0.022;
+            if (ft.alpha <= 0) floatTexts.splice(i, 1);
+        }
+
+        if (!gameActive || isPaused || !isMoving || !bullet) return;
+        bullet.trail.push({ x: bullet.x, y: bullet.y, alpha: 0.45 });
+        if (bullet.trail.length > 7) bullet.trail.shift();
+        bullet.trail.forEach(t => t.alpha *= 0.82);
+
         bullet.x += bullet.dx; bullet.y += bullet.dy;
-        if (bullet.x <= BUBBLE_RADIUS || bullet.x >= 440-BUBBLE_RADIUS) bullet.dx *= -1;
+        if (bullet.x <= BUBBLE_RADIUS || bullet.x >= 440 - BUBBLE_RADIUS) {
+            bullet.dx *= -1;
+            bullet.x = Math.max(BUBBLE_RADIUS, Math.min(440 - BUBBLE_RADIUS, bullet.x));
+            rings.push({ x: bullet.x, y: bullet.y, r: 8, color: bullet.color, alpha: 0.7 });
+        }
 
         let hit = bullet.y <= 25;
         if (!hit) {
-            for(let r=0; r<NUM_ROWS; r++) {
-                for(let c=0; c<NUM_COLS; c++) {
+            for (let r = 0; r < NUM_ROWS; r++) {
+                for (let c = 0; c < NUM_COLS; c++) {
                     if (grid[r][c]) {
-                        let p = getGridPos(r,c);
-                        if(Math.hypot(bullet.x-p.x, bullet.y-p.y) < BUBBLE_RADIUS*1.75) { hit=true; break; }
+                        const p = getGridPos(r, c);
+                        if (Math.hypot(bullet.x - p.x, bullet.y - p.y) < BUBBLE_RADIUS * 1.75) { hit = true; break; }
                     }
                 }
-                if(hit) break;
+                if (hit) break;
             }
         }
 
         if (hit) {
             isMoving = false;
-            let best = {r:0, c:0, d:999};
-            for(let r=0; r<NUM_ROWS; r++) {
-                for(let c=0; c<NUM_COLS; c++) {
-                    if (r%2===1 && c===NUM_COLS-1) continue;
-                    let p = getGridPos(r,c);
-                    let d = Math.hypot(bullet.x-p.x, bullet.y-p.y);
-                    if(d < best.d) { best = {r, c, d}; }
+            let best = { r: 0, c: 0, d: 999 };
+            for (let r = 0; r < NUM_ROWS; r++) {
+                for (let c = 0; c < NUM_COLS; c++) {
+                    if (r % 2 === 1 && c === NUM_COLS - 1) continue;
+                    const p = getGridPos(r, c);
+                    const d = Math.hypot(bullet.x - p.x, bullet.y - p.y);
+                    if (d < best.d) best = { r, c, d };
                 }
             }
-            if(grid[best.r][best.c] && best.r < NUM_ROWS-1) best.r++;
+            if (grid[best.r][best.c] && best.r < NUM_ROWS - 1) best.r++;
             grid[best.r][best.c] = bullet.color;
-            handleMatch(best.r, best.c, bullet.color);
+            popAnim[best.r][best.c] = 1.32;
+            const popped = handleMatch(best.r, best.c, bullet.color);
+            if (!popped) { streak = 0; updateComboUI(); SFX.snap(); }
             bullet = null;
-            currentTileColor = getActiveColors()[Math.floor(Math.random()*getActiveColors().length)];
+            const active = getActiveColors();
+            currentTileColor = nextTileColor;
+            nextTileColor = active[Math.floor(Math.random() * active.length)];
             checkStatus();
         }
     }
 
     function handleMatch(r, c, color) {
-        let match = [], q = [{r, c}], v = Array.from({length:NUM_ROWS},()=>new Array(NUM_COLS).fill(false));
+        const match = [], q = [{ r, c }], v = Array.from({ length: NUM_ROWS }, () => new Array(NUM_COLS).fill(false));
         v[r][c] = true;
-        while(q.length) {
-            let cur = q.shift();
-            if(grid[cur.r][cur.c] === color) {
+        while (q.length) {
+            const cur = q.shift();
+            if (grid[cur.r][cur.c] === color) {
                 match.push(cur);
-                getN(cur.r, cur.c).forEach(n => { if(!v[n.r][n.c] && grid[n.r][n.c] === color) { v[n.r][n.c]=true; q.push(n); } });
+                getN(cur.r, cur.c).forEach(n => { if (!v[n.r][n.c] && grid[n.r][n.c] === color) { v[n.r][n.c] = true; q.push(n); } });
             }
         }
         if (match.length >= 3) {
-            match.forEach(m => { createBurst(getGridPos(m.r, m.c), grid[m.r][m.c]); grid[m.r][m.c] = 0; score += 10; });
-            dropFloating();
+            streak++;
+            const mult = Math.min(streak, 5);
+            let gained = 0;
+            match.forEach(m => {
+                const pos = getGridPos(m.r, m.c);
+                createBurst(pos, grid[m.r][m.c], 12);
+                rings.push({ x: pos.x, y: pos.y, r: 10, color: grid[m.r][m.c], alpha: 0.85 });
+                grid[m.r][m.c] = 0;
+                gained += 10 * mult;
+            });
+            const dropped = dropFloating();
+            gained += dropped * 15 * mult;
+            score += gained;
             UI.score.innerText = "🌟 " + score;
+            bump(UI.score); updateComboUI();
+            const center = getGridPos(r, c);
+            floatTexts.push({ x: center.x, y: center.y, text: streak > 1 ? `+${gained} 🔥${streak}x` : `+${gained}`, color: '#fde047', alpha: 1 });
+            SFX.pop(streak);
+            return true;
         }
+        return false;
     }
 
     function getN(r, c) {
-        let o = (r%2===0) ? [[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]] : [[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]];
-        return o.map(off => ({r: r+off[0], c: c+off[1]})).filter(n => n.r>=0 && n.r<NUM_ROWS && n.c>=0 && n.c<NUM_COLS);
+        const o = (r % 2 === 0) ? [[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]] : [[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]];
+        return o.map(off => ({ r: r + off[0], c: c + off[1] })).filter(n => n.r >= 0 && n.r < NUM_ROWS && n.c >= 0 && n.c < NUM_COLS);
     }
 
-    function createBurst(pos, color) {
-        for(let i=0; i<8; i++) {
-            let a = Math.random()*Math.PI*2, s = 1+Math.random()*3;
-            particles.push({x:pos.x, y:pos.y, dx:Math.cos(a)*s, dy:Math.sin(a)*s, radius:2+Math.random()*2, color, alpha:1});
+    function createBurst(pos, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+            const a = Math.random() * Math.PI * 2, s = 1.8 + Math.random() * 4.5;
+            particles.push({ x: pos.x, y: pos.y, dx: Math.cos(a) * s, dy: Math.sin(a) * s, radius: 2.5 + Math.random() * 3.5, color, alpha: 1 });
         }
     }
 
     function dropFloating() {
-        let conn = Array.from({length:NUM_ROWS},()=>new Array(NUM_COLS).fill(false)), q = [];
-        for(let c=0; c<NUM_COLS; c++) if(grid[0][c]) { conn[0][c]=true; q.push({r:0, c}); }
-        while(q.length) {
-            let cur = q.shift();
-            getN(cur.r, cur.c).forEach(n => { if(grid[n.r][n.c] && !conn[n.r][n.c]) { conn[n.r][n.c]=true; q.push(n); } });
+        const conn = Array.from({ length: NUM_ROWS }, () => new Array(NUM_COLS).fill(false)), q = [];
+        for (let c = 0; c < NUM_COLS; c++) if (grid[0][c]) { conn[0][c] = true; q.push({ r: 0, c }); }
+        while (q.length) {
+            const cur = q.shift();
+            getN(cur.r, cur.c).forEach(n => { if (grid[n.r][n.c] && !conn[n.r][n.c]) { conn[n.r][n.c] = true; q.push(n); } });
         }
-        for(let r=0; r<NUM_ROWS; r++) for(let c=0; c<NUM_COLS; c++) if(grid[r][c] && !conn[r][c]) {
-            createBurst(getGridPos(r,c), grid[r][c]); grid[r][c]=0; score += 15;
+        let dropped = 0;
+        for (let r = 0; r < NUM_ROWS; r++) {
+            for (let c = 0; c < NUM_COLS; c++) {
+                if (grid[r][c] && !conn[r][c]) {
+                    const p = getGridPos(r, c);
+                    fallingBubbles.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 3.2, vy: -2 - Math.random() * 2, rot: 0, vr: (Math.random() - 0.5) * 0.16, color: grid[r][c], alpha: 1 });
+                    grid[r][c] = 0; dropped++;
+                }
+            }
         }
+        return dropped;
     }
 
     function checkStatus() {
-        for(let c=0; c<NUM_COLS; c++) if(grid[NUM_ROWS-2][c]) { endGame("BOOM! GRID FULL"); return; }
-        let count = 0; for(let r=0; r<NUM_ROWS; r++) for(let c=0; c<NUM_COLS; c++) if(grid[r][c]) count++;
+        for (let c = 0; c < NUM_COLS; c++) {
+            if (grid[NUM_ROWS - 2][c]) { shakeBoard(); endGame("BOOM! GRID FULL 💥"); return; }
+        }
+        let count = 0;
+        for (let r = 0; r < NUM_ROWS; r++) for (let c = 0; c < NUM_COLS; c++) if (grid[r][c]) count++;
         if (count === 0) {
-            isLevelTransitioning = true; UI.banner.style.display = "block";
+            isLevelTransitioning = true;
+            const timeBonus = Math.max(0, timeLeft * 2);
+            score += timeBonus; UI.score.innerText = "🌟 " + score;
+            UI.banner.innerHTML = `LEVEL ${currentLevel} CLEAR!<br><span style="font-size:.95rem;color:#fde047">+${timeBonus} Time Bonus</span>`;
+            UI.banner.classList.add('show');
+            SFX.clear();
             setTimeout(() => { currentLevel++; loadLevel(currentLevel); }, 1800);
-        } else if (ammoLeft <= 0) { endGame("OUT OF BUBBLES"); }
+        } else if (ammoLeft <= 0) {
+            endGame("OUT OF BUBBLES 🔴");
+        }
     }
 
     function endGame(m) {
-        gameActive = false;
-        clearInterval(timerInterval);
+        gameActive = false; isPaused = false; clearInterval(timerInterval);
+        SFX.over();
         document.getElementById("modal-title").innerText = m;
         document.getElementById("modal-msg").innerText = "Final Score: " + score;
         UI.btnSave.disabled = false; UI.btnSave.textContent = '💾 Save to Leaderboard';
         UI.modal.classList.add('active');
     }
 
-    function draw() {
-        ctx.clearRect(0,0,440,560);
-        for(let r=0; r<NUM_ROWS; r++) for(let c=0; c<NUM_COLS; c++) if(grid[r][c]) drawB(getGridPos(r,c), grid[r][c]);
-        particles.forEach(p => { ctx.save(); ctx.globalAlpha = p.alpha; ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fillStyle=p.color; ctx.fill(); ctx.restore(); });
-        if(!isMoving && inputY < shooter.y && gameActive) {
-            ctx.beginPath(); ctx.setLineDash([5,8]); ctx.moveTo(shooter.x, shooter.y-20); ctx.lineTo(shooter.x+Math.cos(Math.atan2(inputY-shooter.y, inputX-shooter.x))*600, shooter.y-20+Math.sin(Math.atan2(inputY-shooter.y, inputX-shooter.x))*600); ctx.strokeStyle="rgba(255,255,255,0.2)"; ctx.stroke();
+    function pauseGame() {
+        if (!gameActive || isPaused) return;
+        isPaused = true; UI.pauseModal.classList.add('active');
+    }
+    function resumeGame() { isPaused = false; UI.pauseModal.classList.remove('active'); }
+    function closePause() { isPaused = false; UI.pauseModal.classList.remove('active'); }
+
+    function draw(now) {
+        ctx.clearRect(0, 0, 440, 560);
+
+        // Danger line
+        const dangerY = (NUM_ROWS - 2) * TILE_HEIGHT + BUBBLE_RADIUS + 5;
+        ctx.save();
+        ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(255,107,107,0.32)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(10, dangerY); ctx.lineTo(430, dangerY); ctx.stroke();
+        ctx.restore();
+
+        // Grid bubbles
+        for (let r = 0; r < NUM_ROWS; r++) {
+            for (let c = 0; c < NUM_COLS; c++) {
+                if (grid[r][c]) {
+                    const p = getGridPos(r, c);
+                    const bob = Math.sin(now / 420 + r * 0.7 + c * 0.4) * 1.4;
+                    const scale = 1 + (popAnim[r][c] > 0 ? Math.sin(popAnim[r][c] * Math.PI) * 0.14 : 0);
+                    drawB({ x: p.x, y: p.y + bob }, grid[r][c], scale);
+                }
+            }
         }
-        if(isMoving && bullet) drawB(bullet, bullet.color);
-        if(gameActive) drawB(shooter, currentTileColor);
+
+        // Falling detached bubbles
+        fallingBubbles.forEach(f => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, f.alpha);
+            ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+            drawB({ x: 0, y: 0 }, f.color, 0.95); ctx.restore();
+        });
+
+        // Shockwave rings
+        rings.forEach(rg => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, rg.alpha);
+            ctx.strokeStyle = rg.color; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        });
+
+        // Particles
+        particles.forEach(p => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color; ctx.fill(); ctx.restore();
+        });
+
+        // Bank-shot aim guide
+        if (!isMoving && !isPaused && gameActive && isAiming && shooterAngle <= -0.18 && shooterAngle >= -Math.PI + 0.18) {
+            const { pts, hitPos } = computeAimPath();
+            ctx.save();
+            ctx.beginPath(); ctx.setLineDash([6, 8]); ctx.lineDashOffset = -(now / 35) % 14;
+            pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+            ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 2.5; ctx.stroke();
+            if (hitPos) {
+                ctx.setLineDash([]); ctx.strokeStyle = currentTileColor; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(hitPos.x, hitPos.y, BUBBLE_RADIUS * 0.7, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Bullet trail & bubble
+        if (isMoving && bullet) {
+            bullet.trail.forEach(t => {
+                ctx.save(); ctx.globalAlpha = Math.max(0, t.alpha);
+                ctx.beginPath(); ctx.arc(t.x, t.y, BUBBLE_RADIUS * 0.65, 0, Math.PI * 2);
+                ctx.fillStyle = bullet.color; ctx.fill(); ctx.restore();
+            });
+            drawB(bullet, bullet.color, 1.06);
+        }
+
+        // Shooter & Next preview
+        if (gameActive) {
+            ctx.save();
+            ctx.translate(shooter.x, shooter.y); ctx.rotate(shooterAngle + Math.PI / 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(0, -34 + shooterRecoil); ctx.lineTo(12, 8); ctx.closePath(); ctx.fill();
+            ctx.restore();
+
+            drawB({ x: shooter.x, y: shooter.y + shooterRecoil }, currentTileColor, 1.05);
+            ctx.save(); ctx.font = '700 10px system-ui'; ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillText('NEXT', 54, 535); ctx.restore();
+            drawB({ x: 70, y: 514 }, nextTileColor, 0.62);
+        }
+
+        // Floating scores
+        ctx.textAlign = 'center'; ctx.font = '900 18px system-ui';
+        floatTexts.forEach(ft => {
+            ctx.save(); ctx.globalAlpha = Math.max(0, ft.alpha);
+            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.fillStyle = ft.color;
+            ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+        });
     }
 
-    function drawB(p, color) {
-        ctx.beginPath(); ctx.arc(p.x, p.y, BUBBLE_RADIUS-1, 0, Math.PI * 2); ctx.fillStyle=color; ctx.fill();
-        ctx.beginPath(); ctx.arc(p.x-6, p.y-6, 5, 0, Math.PI * 2); ctx.fillStyle="rgba(255,255,255,0.4)"; ctx.fill();
-        ctx.strokeStyle = "rgba(0,0,0,0.1)"; ctx.lineWidth = 1; ctx.stroke();
+    function drawB(p, color, scale = 1) {
+        const r = (BUBBLE_RADIUS - 1) * scale;
+        const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.35, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.85)');
+        g.addColorStop(0.28, color);
+        g.addColorStop(1, 'rgba(0,0,0,0.38)');
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x - r * 0.33, p.y - r * 0.33, r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
     }
 
     function navTo(id) {
         document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === id));
-        UI.statsContainer.style.display = (id === 'screen-game') ? 'block' : 'none';
-        UI.gameTitle.style.display = (id === 'screen-game') ? 'none' : 'block';
+        UI.statsContainer.style.display = id === 'screen-game' ? 'block' : 'none';
+        UI.gameTitle.style.display = id === 'screen-game' ? 'none' : 'block';
+        if (id !== 'screen-game' && gameActive && !isPaused) pauseGame();
     }
 
-    function handleInput(e) {
+    function updateAngleFromPointer(e) {
         const rect = UI.canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        inputX = (clientX - rect.left) * (440/rect.width);
-        inputY = (clientY - rect.top) * (560/rect.height);
+        inputX = (e.clientX - rect.left) * (440 / rect.width);
+        inputY = (e.clientY - rect.top) * (560 / rect.height);
+        shooterAngle = Math.atan2(inputY - shooter.y, inputX - shooter.x);
     }
 
-    UI.canvas.addEventListener("mousemove", handleInput);
-    UI.canvas.addEventListener("mousedown", (e) => { handleInput(e); isPressing = true; });
-    UI.canvas.addEventListener("mouseup", () => { if(isPressing) { fire(); isPressing = false; } });
-    UI.canvas.addEventListener("touchstart", (e) => { e.preventDefault(); handleInput(e); isPressing = true; }, {passive:false});
-    UI.canvas.addEventListener("touchend", (e) => { e.preventDefault(); if(isPressing) { fire(); isPressing = false; } }, {passive:false});
-    UI.btnStart.addEventListener("click", startGame);
-    UI.btnSave.addEventListener("click", saveScore);
+    UI.canvas.addEventListener('pointerdown', e => {
+        if (e.button === 2) { swapBubbles(); return; }
+        isAiming = true; updateAngleFromPointer(e);
+        try { UI.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    UI.canvas.addEventListener('pointermove', e => { if (isAiming) updateAngleFromPointer(e); });
+    UI.canvas.addEventListener('pointerup', () => { if (isAiming) { isAiming = false; fire(); } });
+    UI.canvas.addEventListener('pointercancel', () => { isAiming = false; });
+    UI.canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    document.addEventListener('keydown', e => {
+        if (e.code === 'Space' && document.getElementById('screen-game').classList.contains('active')) {
+            e.preventDefault(); swapBubbles();
+        } else if (e.code === 'Escape' && gameActive) {
+            isPaused ? resumeGame() : pauseGame();
+        }
+    });
+
+    UI.btnStart.addEventListener('click', startGame);
+    UI.btnSave.addEventListener('click', saveScore);
+    document.getElementById('btn-swap-bubble').addEventListener('click', swapBubbles);
     document.getElementById('btn-restart-game').addEventListener('click', startGame);
-    document.getElementById('btn-pause-game').addEventListener('click', function() {
-        gameActive = !gameActive;
-        this.innerHTML = gameActive ? '⏸️' : '▶️';
+    document.getElementById('btn-pause-game').addEventListener('click', pauseGame);
+    UI.muteBtn.addEventListener('click', () => {
+        muted = !muted; localStorage.setItem('eka_bubble_mute', muted ? '1' : '0');
+        updateMuteUI(); if (!muted) SFX.swap();
     });
     document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
-        if(b.dataset.target === 'screen-leaderboard') showLeaderboard('top');
+        if (b.dataset.target === 'screen-leaderboard') showLeaderboard('top');
         else navTo(b.dataset.target);
     });
 
     initFirebase();
     loadLevel(1);
+    updateMuteUI();
     setTheme(localStorage.getItem('eka_wordguess_theme') || '3d-glass');
     const savedName = localStorage.getItem('eka_player_name');
-    if(savedName) UI.playerName.value = savedName;
+    if (savedName) UI.playerName.value = savedName;
 
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
-    loop();
+    function loop(now) { update(); draw(now || 0); requestAnimationFrame(loop); }
+    requestAnimationFrame(loop);
 </script>
 </body>
 </html>
