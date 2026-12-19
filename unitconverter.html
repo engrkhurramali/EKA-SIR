@@ -9,20 +9,58 @@
     <title>EKA Unit Pro</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-          --bg-grad: linear-gradient(135deg, #a8edea 0%, #b5f0e0 50%, #88d8c0 100%);
-          --glass-bg: rgba(255, 255, 255, 0.32);
-          --glass-border: rgba(255, 255, 255, 0.65);
-          --glass-shadow: 0 8px 32px rgba(0, 70, 60, 0.12);
-          --text-main: #004d40;
-          --text-sub: #00695c;
-          --accent: #00897b;
-          --accent-light: #4db6ac;
-          --success: #00b894;
-          --danger: #ff6b6b;
-          --warning: #ffb74d;
-          --radius: 16px;
-          --nav-h: 75px;
+        /* ========== THEME VARIABLES ========== */
+        :root, [data-theme="3d-glass"] {
+            --bg-grad: linear-gradient(160deg, #f0fdf4 0%, #dcfce7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+            --text-main: #064e3b;
+            --text-sub: #065f46;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --success: #059669;
+            --card-bg: rgba(255,255,255,0.6);
+            --radius: 16px;
+        }
+
+        [data-theme="modern-2x2"] {
+            --bg-grad: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --text-main: #44403c;
+            --text-sub: #78716c;
+            --accent: #fb923c;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --card-bg: rgba(255,255,255,0.6);
+            --radius: 16px;
+        }
+
+        [data-theme="dark-neon"] {
+            --bg-grad: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            --glass-bg: rgba(6, 78, 59, 0.7);
+            --glass-border: rgba(16, 185, 129, 0.2);
+            --text-main: #ecfdf5;
+            --text-sub: #a7f3d0;
+            --accent: #34d399;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --card-bg: rgba(6, 95, 70, 0.9);
+            --radius: 16px;
+        }
+
+        [data-theme="midnight-dark"] {
+            --bg-grad: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+            --glass-bg: rgba(15, 23, 42, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --card-bg: rgba(30, 41, 59, 0.9);
+            --radius: 16px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,8 +68,7 @@
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: var(--bg-grad);
-            background-size: 100% 200%;
-            animation: bgFloat 20s ease infinite;
+            background-attachment: fixed;
             color: var(--text-main);
             height: 100vh; height: 100dvh;
             width: 100vw;
@@ -40,39 +77,33 @@
             padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
         }
 
-        @keyframes bgFloat {
-          0% { background-position: 0% 0%; }
-          50% { background-position: 0% 100%; }
-          100% { background-position: 0% 0%; }
-        }
-
         .app-container {
           width: 100vw; max-width: 450px;
           height: 100vh; height: 100dvh;
-          aspect-ratio: 9 / 16;
           margin: 0 auto;
           overflow: hidden; display: flex; flex-direction: column;
-          background: rgba(255,255,255,0.12);
+          background: var(--glass-bg);
           backdrop-filter: blur(14px);
           border-radius: var(--radius);
-          box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+          box-shadow: var(--glass-shadow);
           border: 1px solid var(--glass-border);
         }
 
         header {
           padding: 10px 16px 6px; flex-shrink: 0;
-          background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+          background: rgba(255,255,255,0.2);
           position: relative;
           display: flex;
           flex-direction: column;
           align-items: center;
+          border-bottom: 1px solid var(--glass-border);
         }
         .back-link {
             position: absolute;
             left: 12px;
             top: 10px;
             text-decoration: none;
-            background: var(--glass-bg);
+            background: rgba(255, 255, 255, 0.3);
             border: 1px solid var(--glass-border);
             width: 34px;
             height: 34px;
@@ -86,12 +117,16 @@
             z-index: 10;
         }
         .back-link:active { transform: scale(0.9); background: rgba(255,255,255,0.5); }
-        header h1 { font-size: clamp(1rem, 4vw, 1.3rem); font-weight: 800; letter-spacing: 0.5px; margin-top: 2px; }
+        header h1 { font-size: clamp(1rem, 4vw, 1.3rem); font-weight: 800; letter-spacing: 0.5px; margin-top: 2px; color: var(--text-main); }
         .stats-row {
-          display: flex; justify-content: space-around; align-items: center;
+          display: flex; justify-content: space-around; align-items: center; gap: 8px;
           margin-top: 6px; font-size: 0.85rem; font-weight: 700; color: var(--text-sub);
         }
-        .stat-badge { background: var(--glass-bg); padding: 4px 12px; border-radius: 20px; border: 1px solid var(--glass-border); white-space: nowrap; }
+        .stat-badge {
+          background: rgba(255,255,255,0.3); padding: 4px 12px; border-radius: 20px;
+          border: 1px solid var(--glass-border); white-space: nowrap; color: var(--text-main);
+          cursor: pointer;
+        }
 
         main {
             flex: 1;
@@ -104,7 +139,7 @@
         }
 
         .unit-card {
-            background: var(--glass-bg);
+            background: var(--card-bg);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             border: 1px solid var(--glass-border);
@@ -118,7 +153,7 @@
         }
 
         .unit-card:focus-within {
-            background: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.4);
             transform: translateY(-2px);
             border-color: var(--accent);
         }
@@ -129,6 +164,7 @@
             text-transform: uppercase;
             color: var(--text-sub);
             width: 45%;
+            cursor: pointer;
         }
 
         .input-wrapper { width: 55%; text-align: right; }
@@ -145,10 +181,10 @@
             font-weight: 700;
         }
 
-        input::placeholder { color: rgba(0, 77, 64, 0.3); }
+        input::placeholder { color: var(--text-sub); opacity: 0.3; }
 
         .bottom-nav {
-            background: rgba(255,255,255,0.65);
+            background: rgba(255,255,255,0.25);
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border-top: 1px solid var(--glass-border);
@@ -166,7 +202,7 @@
             padding: 8px 14px;
             border-radius: 20px;
             border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
             color: var(--text-sub);
             font-size: 0.8rem;
             font-weight: 700;
@@ -182,7 +218,7 @@
             background: var(--accent);
             color: #fff;
             border-color: transparent;
-            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             transform: scale(1.05);
         }
 
@@ -197,12 +233,29 @@
             padding: 0 8px;
         }
 
-        /* Fix for input sync visual feedback */
         input.updated { animation: pulse 0.2s ease; }
         @keyframes pulse {
-            0% { background: rgba(0,137,123,0.1); }
+            0% { background: rgba(0,137,123,0.16); }
             100% { background: transparent; }
         }
+
+        .copy-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 92px;
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.9);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+            z-index: 50;
+        }
+        .copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
     </style>
 </head>
 <body>
@@ -213,7 +266,7 @@
         <h1>EKA Unit Pro</h1>
         <div class="stats-row">
             <span class="stat-badge" id="disp-level">CAT: LENGTH</span>
-            <span class="stat-badge" id="disp-score">CONV: 0</span>
+            <span class="stat-badge" id="disp-score" title="Tap to reset conversions">CONV: 0</span>
         </div>
     </header>
 
@@ -223,69 +276,95 @@
     <nav class="bottom-nav" id="catBar"></nav>
 </div>
 
+<div class="copy-toast" id="copyToast">Copied</div>
+
 <script>
-    // === CONVERSION DATABASE (24 Categories) ===
+    // === CONVERSION DATABASE (28 Categories) ===
     const conversionData = {
-        // === ORIGINAL 4 ===
         Length: {
             icon: '📏', desc: 'Distance & linear measurements', base: 'm',
-            units: { km: { f: 1000, l: 'Kilometer' }, m: { f: 1, l: 'Meter' }, cm: { f: 0.01, l: 'Centimeter' }, mm: { f: 0.001, l: 'Millimeter' }, mile: { f: 1609.344, l: 'Mile' }, yard: { f: 0.9144, l: 'Yard' }, ft: { f: 0.3048, l: 'Foot' }, inch: { f: 0.0254, l: 'Inch' } }
+            units: {
+                km: { f: 1000, l: 'Kilometer' },
+                m: { f: 1, l: 'Meter' },
+                cm: { f: 0.01, l: 'Centimeter' },
+                mm: { f: 0.001, l: 'Millimeter' },
+                um: { f: 1e-6, l: 'Micrometer (µm)' },
+                nmi: { f: 1852, l: 'Nautical Mile' },
+                mile: { f: 1609.344, l: 'Mile' },
+                yard: { f: 0.9144, l: 'Yard' },
+                ft: { f: 0.3048, l: 'Foot' },
+                inch: { f: 0.0254, l: 'Inch' },
+                mil: { f: 2.54e-5, l: 'Mil (thou)' }
+            }
         },
         Weight: {
-            icon: '⚖️', desc: 'Mass from grams to tons', base: 'kg',
-            units: { ton: { f: 1000, l: 'Metric Ton' }, kg: { f: 1, l: 'Kilogram' }, g: { f: 0.001, l: 'Gram' }, mg: { f: 1e-6, l: 'Milligram' }, lb: { f: 0.45359237, l: 'Pound' }, oz: { f: 0.02834952, l: 'Ounce' } }
+            icon: '⚖️', desc: 'Mass from micrograms to tons', base: 'kg',
+            units: {
+                ton: { f: 1000, l: 'Metric Ton' },
+                kg: { f: 1, l: 'Kilogram' },
+                g: { f: 0.001, l: 'Gram' },
+                mg: { f: 1e-6, l: 'Milligram' },
+                ug: { f: 1e-9, l: 'Microgram (µg)' },
+                lb: { f: 0.45359237, l: 'Pound' },
+                oz: { f: 0.028349523125, l: 'Ounce' },
+                tola: { f: 0.0116638038, l: 'Tola' }
+            }
         },
         Pressure: {
             icon: '🎈', desc: 'Force per unit area', base: 'pa',
-            units: { pa: { f: 1, l: 'Pascal' }, kpa: { f: 1000, l: 'Kilopascal' }, bar: { f: 1e5, l: 'Bar' }, psi: { f: 6894.757, l: 'PSI' }, atm: { f: 101325, l: 'Atmosphere' }, mmhg: { f: 133.322, l: 'mmHg' } }
+            units: {
+                mpa: { f: 1e6, l: 'Megapascal' },
+                kpa: { f: 1000, l: 'Kilopascal' },
+                pa: { f: 1, l: 'Pascal' },
+                bar: { f: 1e5, l: 'Bar' },
+                psi: { f: 6894.757293, l: 'PSI' },
+                atm: { f: 101325, l: 'Atmosphere' },
+                mmhg: { f: 133.3223874, l: 'mmHg' }
+            }
         },
         Temperature: {
             icon: '🌡️', desc: 'Thermal scale conversions', base: 'c', isFormula: true,
             units: { c: { l: 'Celsius (°C)' }, f: { l: 'Fahrenheit (°F)' }, k: { l: 'Kelvin (K)' }, r: { l: 'Rankine (°R)' } }
         },
-
-        // === EXPANDED 10 (Original Request) ===
         Speed: {
             icon: '🚀', desc: 'Velocity & speed measurements', base: 'mps',
-            units: { mps: { f: 1, l: 'm/s' }, kmh: { f: 0.277777778, l: 'km/h' }, mph: { f: 0.44704, l: 'mph' }, knot: { f: 0.514444444, l: 'Knot' }, fps: { f: 0.3048, l: 'ft/s' } }
+            units: { mps: { f: 1, l: 'm/s' }, kmh: { f: 1/3.6, l: 'km/h' }, mph: { f: 0.44704, l: 'mph' }, knot: { f: 0.514444444, l: 'Knot' }, fps: { f: 0.3048, l: 'ft/s' } }
         },
         Volume: {
             icon: '🧪', desc: 'Liquid & capacity units', base: 'liter',
-            units: { m3: { f: 1000, l: 'm³' }, liter: { f: 1, l: 'Liter' }, ml: { f: 0.001, l: 'Milliliter' }, gallon: { f: 3.785411784, l: 'US Gallon' }, quart: { f: 0.946352946, l: 'Quart' }, pint: { f: 0.473176473, l: 'Pint' }, cup: { f: 0.24, l: 'Cup' }, floz: { f: 0.0295735296, l: 'Fl Oz' } }
+            units: { m3: { f: 1000, l: 'm³' }, liter: { f: 1, l: 'Liter' }, ml: { f: 0.001, l: 'Milliliter' }, gallon: { f: 3.785411784, l: 'US Gallon' }, impgal: { f: 4.54609, l: 'UK Gallon' }, quart: { f: 0.946352946, l: 'Quart' }, pint: { f: 0.473176473, l: 'Pint' }, cup: { f: 0.24, l: 'Cup' }, floz: { f: 0.0295735296, l: 'Fl Oz' } }
         },
         Area: {
             icon: '📐', desc: 'Surface area measurements', base: 'm2',
-            units: { km2: { f: 1e6, l: 'km²' }, m2: { f: 1, l: 'm²' }, cm2: { f: 1e-4, l: 'cm²' }, hectare: { f: 10000, l: 'Hectare' }, acre: { f: 4046.856422, l: 'Acre' }, sqmile: { f: 2.59e6, l: 'mi²' }, sqyard: { f: 0.83612736, l: 'yd²' }, sqft: { f: 0.09290304, l: 'ft²' } }
+            units: { km2: { f: 1e6, l: 'km²' }, m2: { f: 1, l: 'm²' }, cm2: { f: 1e-4, l: 'cm²' }, hectare: { f: 10000, l: 'Hectare' }, acre: { f: 4046.856422, l: 'Acre' }, sqmile: { f: 2.58998811e6, l: 'mi²' }, sqyard: { f: 0.83612736, l: 'yd²' }, sqft: { f: 0.09290304, l: 'ft²' } }
         },
         Time: {
             icon: '⏱️', desc: 'Duration & intervals', base: 'sec',
-            units: { year: { f: 31556952, l: 'Year' }, day: { f: 86400, l: 'Day' }, hour: { f: 3600, l: 'Hour' }, minute: { f: 60, l: 'Minute' }, sec: { f: 1, l: 'Second' }, ms: { f: 0.001, l: 'Millisecond' }, week: { f: 604800, l: 'Week' } }
+            units: { year: { f: 31556952, l: 'Year' }, week: { f: 604800, l: 'Week' }, day: { f: 86400, l: 'Day' }, hour: { f: 3600, l: 'Hour' }, minute: { f: 60, l: 'Minute' }, sec: { f: 1, l: 'Second' }, ms: { f: 0.001, l: 'Millisecond' }, us: { f: 1e-6, l: 'Microsecond' } }
         },
         Data: {
-            icon: '💾', desc: 'Digital storage units', base: 'byte',
-            units: { bit: { f: 0.125, l: 'Bit' }, byte: { f: 1, l: 'Byte' }, kb: { f: 1024, l: 'Kilobyte' }, mb: { f: 1048576, l: 'Megabyte' }, gb: { f: 1073741824, l: 'Gigabyte' }, tb: { f: 1.099511627776e12, l: 'Terabyte' }, kib: { f: 1000, l: 'KB (SI)' }, mib: { f: 1e6, l: 'MB (SI)' } }
+            icon: '💾', desc: 'Digital storage units (binary & SI)', base: 'byte',
+            units: { bit: { f: 0.125, l: 'Bit' }, byte: { f: 1, l: 'Byte' }, kb: { f: 1024, l: 'KiB (1024)' }, mb: { f: 1048576, l: 'MiB (1024²)' }, gb: { f: 1073741824, l: 'GiB (1024³)' }, tb: { f: 1099511627776, l: 'TiB (1024⁴)' }, kib: { f: 1000, l: 'KB (SI)' }, mib: { f: 1e6, l: 'MB (SI)' }, gib: { f: 1e9, l: 'GB (SI)' } }
         },
         Energy: {
             icon: '⚡', desc: 'Work, heat & energy', base: 'joule',
-            units: { joule: { f: 1, l: 'Joule' }, kj: { f: 1000, l: 'Kilojoule' }, cal: { f: 4.184, l: 'Calorie' }, kcal: { f: 4184, l: 'Kilocalorie' }, wh: { f: 3600, l: 'Watt-hour' }, kwh: { f: 3.6e6, l: 'kWh' }, btu: { f: 1055.056, l: 'BTU' } }
+            units: { mj: { f: 1e6, l: 'Megajoule' }, kj: { f: 1000, l: 'Kilojoule' }, joule: { f: 1, l: 'Joule' }, cal: { f: 4.184, l: 'Calorie' }, kcal: { f: 4184, l: 'Kilocalorie' }, wh: { f: 3600, l: 'Watt-hour' }, kwh: { f: 3.6e6, l: 'kWh' }, btu: { f: 1055.05585, l: 'BTU' } }
         },
         Power: {
             icon: '🔋', desc: 'Energy transfer rate', base: 'watt',
-            units: { watt: { f: 1, l: 'Watt' }, kw: { f: 1000, l: 'Kilowatt' }, mw: { f: 1e6, l: 'Megawatt' }, hp: { f: 745.699872, l: 'Horsepower' }, btuh: { f: 0.29307107, l: 'BTU/h' } }
+            units: { mw: { f: 1e6, l: 'Megawatt' }, kw: { f: 1000, l: 'Kilowatt' }, watt: { f: 1, l: 'Watt' }, hp: { f: 745.699872, l: 'Horsepower' }, btuh: { f: 0.29307107, l: 'BTU/h' } }
         },
         Frequency: {
             icon: '📡', desc: 'Cycles per second', base: 'hz',
-            units: { hz: { f: 1, l: 'Hertz' }, khz: { f: 1000, l: 'Kilohertz' }, mhz: { f: 1e6, l: 'Megahertz' }, ghz: { f: 1e9, l: 'Gigahertz' }, rpm: { f: 1/60, l: 'RPM' } }
+            units: { ghz: { f: 1e9, l: 'Gigahertz' }, mhz: { f: 1e6, l: 'Megahertz' }, khz: { f: 1000, l: 'Kilohertz' }, hz: { f: 1, l: 'Hertz' }, rpm: { f: 1/60, l: 'RPM' } }
         },
         Angle: {
             icon: '🔄', desc: 'Angular measurements', base: 'deg',
-            units: { deg: { f: 1, l: 'Degree (°)' }, rad: { f: 57.295779513, l: 'Radian' }, grad: { f: 0.9, l: 'Gradian' }, arcmin: { f: 1/60, l: 'Arcminute' }, arcsec: { f: 1/3600, l: 'Arcsecond' }, turn: { f: 360, l: 'Turn' } }
+            units: { turn: { f: 360, l: 'Turn' }, deg: { f: 1, l: 'Degree (°)' }, rad: { f: 180 / Math.PI, l: 'Radian' }, grad: { f: 0.9, l: 'Gradian' }, arcmin: { f: 1/60, l: 'Arcminute' }, arcsec: { f: 1/3600, l: 'Arcsecond' } }
         },
-
-        // === NEW 10 CATEGORIES ===
         Force: {
             icon: '💪', desc: 'Force & thrust measurements', base: 'newton',
-            units: { newton: { f: 1, l: 'Newton (N)' }, kn: { f: 1000, l: 'Kilonewton' }, dyne: { f: 1e-5, l: 'Dyne' }, lbf: { f: 4.448221615, l: 'Pound-force' }, kgf: { f: 9.80665, l: 'Kilogram-force' }, ozf: { f: 0.278013851, l: 'Ounce-force' } }
+            units: { kn: { f: 1000, l: 'Kilonewton' }, newton: { f: 1, l: 'Newton (N)' }, dyne: { f: 1e-5, l: 'Dyne' }, lbf: { f: 4.448221615, l: 'Pound-force' }, kgf: { f: 9.80665, l: 'Kilogram-force' }, ozf: { f: 0.278013851, l: 'Ounce-force' } }
         },
         Torque: {
             icon: '🔧', desc: 'Rotational force measurements', base: 'nm',
@@ -297,7 +376,7 @@
         },
         FlowRate: {
             icon: '💧', desc: 'Volumetric flow measurements', base: 'm3s',
-            units: { m3s: { f: 1, l: 'm³/s' }, Ls: { f: 0.001, l: 'L/s' }, Lmin: { f: 1/60000, l: 'L/min' }, gpm: { f: 6.30901964e-5, l: 'GPM (US)' }, cfm: { f: 0.000471947443, l: 'CFM' }, m3h: { f: 1/3600, l: 'm³/h' } }
+            units: { m3s: { f: 1, l: 'm³/s' }, m3h: { f: 1/3600, l: 'm³/h' }, Ls: { f: 0.001, l: 'L/s' }, Lmin: { f: 1/60000, l: 'L/min' }, gpm: { f: 6.30901964e-5, l: 'GPM (US)' }, cfm: { f: 0.000471947443, l: 'CFM' } }
         },
         Illuminance: {
             icon: '💡', desc: 'Light intensity on surface', base: 'lux',
@@ -312,8 +391,8 @@
             units: { sv: { f: 1, l: 'Sievert' }, msv: { f: 0.001, l: 'milliSievert' }, usv: { f: 1e-6, l: 'microSievert' }, rem: { f: 0.01, l: 'rem' }, rad: { f: 0.01, l: 'rad' }, gy: { f: 1, l: 'Gray' } }
         },
         Typography: {
-            icon: '✒️', desc: 'Web & print design units', base: 'px',
-            units: { px: { f: 1, l: 'Pixel (96 DPI)' }, pt: { f: 1.333333333, l: 'Point' }, em: { f: 16, l: 'em' }, rem: { f: 16, l: 'rem' }, cm: { f: 37.795275591, l: 'Centimeter' }, mm: { f: 3.779527559, l: 'Millimeter' }, in: { f: 96, l: 'Inch' } }
+            icon: '✒️', desc: 'Web & print design units (96 DPI)', base: 'px',
+            units: { px: { f: 1, l: 'Pixel (96 DPI)' }, pt: { f: 96/72, l: 'Point' }, em: { f: 16, l: 'em' }, rem: { f: 16, l: 'rem' }, px_cm: { f: 96/2.54, l: 'Centimeter' }, px_mm: { f: 9.6/2.54, l: 'Millimeter' }, px_in: { f: 96, l: 'Inch' } }
         },
         BloodGlucose: {
             icon: '🩸', desc: 'Blood sugar measurements', base: 'mgdl',
@@ -322,41 +401,67 @@
         ElectricCharge: {
             icon: '🔌', desc: 'Electric charge & capacity', base: 'coulomb',
             units: { coulomb: { f: 1, l: 'Coulomb' }, mah: { f: 3.6, l: 'mAh' }, ah: { f: 3600, l: 'Ampere-hour' }, statc: { f: 3.33564e-10, l: 'Statcoulomb' }, faraday: { f: 96485.33212, l: 'Faraday' } }
+        },
+        Resistance: {
+            icon: '🎛️', desc: 'Electrical resistance', base: 'ohm',
+            units: { mohm: { f: 1e6, l: 'Megaohm (MΩ)' }, kohm: { f: 1000, l: 'Kiloohm (kΩ)' }, ohm: { f: 1, l: 'Ohm (Ω)' }, mohm_m: { f: 0.001, l: 'Milliohm (mΩ)' } }
+        },
+        Capacitance: {
+            icon: '🔋', desc: 'Electrical capacitance', base: 'f',
+            units: { f: { f: 1, l: 'Farad (F)' }, mf: { f: 1e-3, l: 'Millifarad (mF)' }, uf: { f: 1e-6, l: 'Microfarad (µF)' }, nf: { f: 1e-9, l: 'Nanofarad (nF)' }, pf: { f: 1e-12, l: 'Picofarad (pF)' } }
+        },
+        Inductance: {
+            icon: '🧲', desc: 'Magnetic inductance', base: 'h',
+            units: { h: { f: 1, l: 'Henry (H)' }, mh: { f: 1e-3, l: 'Millihenry (mH)' }, uh: { f: 1e-6, l: 'Microhenry (µH)' } }
+        },
+        TextileGSM: {
+            icon: '🧵', desc: 'Fabric areal density', base: 'gsm',
+            units: { gsm: { f: 1, l: 'g/m² (GSM)' }, ozyd2: { f: 33.905747, l: 'oz/yd²' }, kgm2: { f: 1000, l: 'kg/m²' } }
+        },
+        FuelEcon: {
+            icon: '⛽', desc: 'Fuel efficiency', base: 'kml',
+            units: { kml: { f: 1, l: 'km/L' }, mpg_us: { f: 0.425143707, l: 'MPG (US)' }, mpg_uk: { f: 0.354006189, l: 'MPG (UK)' } }
         }
     };
 
     // === APP STATE ===
     let activeCat = 'Length';
     let conversionCount = 0;
-    let isUpdating = false; // Prevent recursive updates
+    let isUpdating = false;
+    let toastTimer = null;
 
-    // === UTILITY FUNCTIONS ===
+    function showToast(msg) {
+        const el = document.getElementById('copyToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('eka_unit_cat', activeCat);
+            localStorage.setItem('eka_unit_count', String(conversionCount));
+        } catch (e) {}
+    }
+
     function updateStats() {
         document.getElementById('disp-level').textContent = `CAT: ${activeCat.toUpperCase()}`;
         document.getElementById('disp-score').textContent = `CONV: ${conversionCount}`;
         document.getElementById('catDesc').textContent = conversionData[activeCat].desc;
     }
 
-    // Smart formatter - handles precision & scientific notation
+    // Raw numeric formatter so re-parsing never breaks on commas
     function fmt(n) {
         if (!isFinite(n)) return '∞';
         if (n === 0) return '0';
-
         const absN = Math.abs(n);
-        // Scientific notation for very large/small numbers
         if (absN >= 1e12 || (absN < 1e-6 && absN > 0)) {
-            return n.toExponential(4).replace(/\.?0+e/, 'e');
+            return n.toExponential(6).replace(/\.?0+e/, 'e');
         }
-        // Add commas for thousands, limit decimals
-        if (absN >= 1000) {
-            return n.toLocaleString('en-US', { maximumFractionDigits: 4 });
-        }
-        // Standard precision for normal numbers
-        const fixed = parseFloat(n.toFixed(8));
-        return fixed.toString();
+        return String(parseFloat(n.toPrecision(10)));
     }
 
-    // Temperature conversion formulas (non-linear)
     const tempFormulas = {
         toBase: {
             c: v => v,
@@ -372,55 +477,56 @@
         }
     };
 
-    // Blood glucose conversion (medical standard)
     const bloodFormulas = {
         toBase: { mgdl: v => v, mmolL: v => v * 18.0182 },
         fromBase: { mgdl: v => v, mmolL: v => v / 18.0182 }
     };
 
-    // === CORE CONVERSION ENGINE (FIXED) ===
-    function syncAll(srcId, value) {
+    function syncAll(srcId, rawValue, countConversion = true) {
         if (isUpdating) return;
         isUpdating = true;
 
         const cat = conversionData[activeCat];
         const units = cat.units;
+        const clean = rawValue.replace(/,/g, '').trim();
 
-        // Handle empty/invalid input gracefully
-        const num = value === '' || value === '-' ? NaN : parseFloat(value);
-
-        if (isNaN(num)) {
-            // Clear other fields when input is invalid
-            Object.keys(units).forEach(key => {
-                if (key !== srcId) {
-                    const input = document.getElementById(key);
-                    if (input && input.value !== '') {
-                        input.value = '';
-                        input.classList.remove('updated');
+        // Allow partial typing states like "-", ".", "1e", "1e-"
+        if (clean === '' || clean === '-' || clean === '.' || /e[+-]?$/i.test(clean)) {
+            if (clean === '') {
+                Object.keys(units).forEach(key => {
+                    if (key !== srcId) {
+                        const input = document.getElementById(key);
+                        if (input && input.value !== '') {
+                            input.value = '';
+                            input.classList.remove('updated');
+                        }
                     }
-                }
-            });
+                });
+            }
             isUpdating = false;
             return;
         }
 
-        conversionCount++;
-        updateStats();
+        const num = Number(clean);
+        if (!Number.isFinite(num)) {
+            isUpdating = false;
+            return;
+        }
 
-        // Step 1: Convert input to base unit
+        if (countConversion) {
+            conversionCount++;
+            updateStats();
+            saveState();
+        }
+
         let baseValue;
         if (cat.isFormula) {
-            if (activeCat === 'Temperature') {
-                baseValue = tempFormulas.toBase[srcId](num);
-            } else if (activeCat === 'BloodGlucose') {
-                baseValue = bloodFormulas.toBase[srcId](num);
-            }
+            if (activeCat === 'Temperature') baseValue = tempFormulas.toBase[srcId](num);
+            else if (activeCat === 'BloodGlucose') baseValue = bloodFormulas.toBase[srcId](num);
         } else {
-            // Standard linear conversion: input × factor = base
             baseValue = num * units[srcId].f;
         }
 
-        // Step 2: Convert base to all other units
         Object.entries(units).forEach(([key, unit]) => {
             if (key === srcId) return;
             const input = document.getElementById(key);
@@ -428,17 +534,13 @@
 
             let result;
             if (cat.isFormula) {
-                if (activeCat === 'Temperature') {
-                    result = tempFormulas.fromBase[key](baseValue);
-                } else if (activeCat === 'BloodGlucose') {
-                    result = bloodFormulas.fromBase[key](baseValue);
-                }
+                if (activeCat === 'Temperature') result = tempFormulas.fromBase[key](baseValue);
+                else if (activeCat === 'BloodGlucose') result = bloodFormulas.fromBase[key](baseValue);
             } else {
-                // Standard: base ÷ factor = output
                 result = baseValue / unit.f;
             }
 
-            // Format and update with visual feedback
+            if (Math.abs(result) < 1e-15 && result !== 0) result = 0;
             const formatted = fmt(result);
             if (input.value !== formatted) {
                 input.value = formatted;
@@ -447,12 +549,10 @@
             }
         });
 
-        // Haptic feedback for mobile
         if (navigator.vibrate) navigator.vibrate(2);
         isUpdating = false;
     }
 
-    // === RENDER FUNCTIONS ===
     function renderUnits() {
         const list = document.getElementById('unitList');
         list.innerHTML = '';
@@ -462,7 +562,7 @@
             const card = document.createElement('div');
             card.className = 'unit-card';
             card.innerHTML = `
-                <div class="unit-label">${unit.l}</div>
+                <div class="unit-label" data-copy="${key}" title="Tap label to copy">${unit.l}</div>
                 <div class="input-wrapper">
                     <input type="text" inputmode="decimal" id="${key}"
                            placeholder="0" autocomplete="off" spellcheck="false">
@@ -471,16 +571,27 @@
             list.appendChild(card);
         });
 
-        // Add debounced input listeners
+        list.querySelectorAll('.unit-label').forEach(lbl => {
+            lbl.addEventListener('click', async () => {
+                const inp = document.getElementById(lbl.dataset.copy);
+                if (!inp || !inp.value) return;
+                try {
+                    await navigator.clipboard.writeText(inp.value);
+                    showToast(`Copied ${inp.value}`);
+                } catch (e) {
+                    showToast(inp.value);
+                }
+            });
+        });
+
         list.querySelectorAll('input').forEach(input => {
             let timeout;
             input.addEventListener('input', (e) => {
                 clearTimeout(timeout);
-                timeout = setTimeout(() => {
-                    syncAll(e.target.id, e.target.value.trim());
-                }, 8); // 8ms debounce for smooth typing
+                const val = e.target.value;
+                const id = e.target.id;
+                timeout = setTimeout(() => syncAll(id, val, true), 8);
             });
-            // Select all on focus for easy replacement
             input.addEventListener('focus', (e) => {
                 if (e.target.value && e.target.value !== '0') {
                     e.target.select();
@@ -499,6 +610,7 @@
             btn.innerHTML = `<span class="cat-icon">${data.icon}</span><span>${name}</span>`;
             btn.onclick = () => {
                 activeCat = name;
+                saveState();
                 renderUnits();
                 renderCategories();
                 updateStats();
@@ -507,35 +619,29 @@
             bar.appendChild(btn);
         });
 
-        // Auto-scroll active button into view
         const activeBtn = bar.querySelector('.active');
         if (activeBtn) {
             activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
     }
 
-    // === MOBILE OPTIMIZATIONS ===
     document.addEventListener('touchstart', e => {
         if (e.touches.length > 1) e.preventDefault();
     }, { passive: false });
 
-    // Keyboard navigation
     document.addEventListener('keydown', (e) => {
         if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
             const cats = Object.keys(conversionData);
             const idx = cats.indexOf(activeCat);
-            if (e.key === 'ArrowLeft' && idx > 0) {
-                activeCat = cats[idx - 1];
-            } else if (e.key === 'ArrowRight' && idx < cats.length - 1) {
-                activeCat = cats[idx + 1];
-            }
+            if (e.key === 'ArrowLeft' && idx > 0) activeCat = cats[idx - 1];
+            else if (e.key === 'ArrowRight' && idx < cats.length - 1) activeCat = cats[idx + 1];
+            saveState();
             renderUnits();
             renderCategories();
             updateStats();
         }
     });
 
-    // Prevent zoom on double-tap
     let lastTouchEnd = 0;
     document.addEventListener('touchend', (e) => {
         const now = Date.now();
@@ -543,19 +649,28 @@
         lastTouchEnd = now;
     }, false);
 
-    // === INITIALIZATION ===
     function init() {
+        const st = localStorage.getItem('eka_wordguess_theme');
+        if (st) document.documentElement.setAttribute('data-theme', st);
+
+        const savedCat = localStorage.getItem('eka_unit_cat');
+        if (savedCat && conversionData[savedCat]) activeCat = savedCat;
+
+        const savedCount = parseInt(localStorage.getItem('eka_unit_count') || '0', 10);
+        if (!Number.isNaN(savedCount) && savedCount >= 0) conversionCount = savedCount;
+
+        document.getElementById('disp-score').addEventListener('click', () => {
+            conversionCount = 0;
+            saveState();
+            updateStats();
+            showToast('Counter reset');
+        });
+
         renderUnits();
         renderCategories();
         updateStats();
-
-        // PWA readiness check
-        if ('serviceWorker' in navigator) {
-            console.log('✅ EKA Unit Pro ready for PWA installation');
-        }
     }
 
-    // Start app
     init();
 </script>
 </body>
