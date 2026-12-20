@@ -75,11 +75,11 @@ header h1 small{display:block;font-size:.62rem;font-weight:600;color:var(--sub);
 .bump{animation:bump .35s cubic-bezier(.34,1.8,.5,1)}@keyframes bump{40%{transform:scale(1.35)}}
 
 /* ---- Number line ---- */
-.stage{position:relative;flex:1;display:flex;align-items:center;width:100%;padding:0 18px;min-height:190px}
-#line{position:relative;width:100%;height:50px;margin:78px 0 58px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid var(--bd);border-radius:99px;box-shadow:inset 0 3px 8px rgba(0,0,0,.18)}
+.stage{position:relative;flex:1;display:flex;align-items:center;width:100%;padding:0 34px;min-height:250px}
+#line{position:relative;width:100%;height:100px;margin:78px 0 58px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid var(--bd);border-radius:50px;box-shadow:inset 0 3px 8px rgba(0,0,0,.18)}
 #line.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.tick{position:absolute;top:50%;transform:translate(-50%,-50%);width:1px;background:var(--sub);opacity:.4;height:12px}
-.tick.maj{height:26px;opacity:.7}.tick.zero{background:var(--amb);width:2px;height:36px;opacity:1}
+.tick{position:absolute;top:50%;transform:translate(-50%,-50%);width:1px;background:var(--sub);opacity:.4;height:24px}
+.tick.maj{height:52px;opacity:.7}.tick.zero{background:var(--amb);width:2px;height:72px;opacity:1}
 .tl{position:absolute;top:calc(100% + 6px);transform:translateX(-50%);font:800 11px ui-monospace,Menlo,monospace;color:var(--sub)}
 .tl.zero{color:var(--amb)}
 #zone{position:absolute;top:0;bottom:0;width:4.2%;transform:translateX(-50%);background:rgba(46,204,113,.28);border:1px solid var(--ok);border-radius:10px;box-shadow:0 0 14px var(--ok);animation:zp 1.2s infinite;transition:left .4s}
@@ -88,16 +88,18 @@ header h1 small{display:block;font-size:.62rem;font-weight:600;color:var(--sub);
 #pin::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#7ee8a8}
 #home{position:absolute;top:-12px;font-size:1.5rem;line-height:1.2;z-index:6;transform:translate(-50%,-100%);transition:left .4s;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 #home.glad{animation:glad .7s ease}@keyframes glad{30%{transform:translate(-50%,-125%) scale(1.35) rotate(-8deg)}60%{transform:translate(-50%,-110%) scale(1.15) rotate(8deg)}}
-#gap{position:absolute;top:calc(50% - 5px);height:10px;border-radius:99px;transition:left .4s,width .4s,background .4s;opacity:.85;z-index:1}
+#gap{position:absolute;top:calc(50% - 7px);height:14px;border-radius:99px;transition:left .4s,width .4s,background .4s;opacity:.85;z-index:1}
 #gapLbl{position:absolute;top:calc(100% + 28px);transform:translateX(-50%);font-weight:800;font-size:13px;white-space:nowrap;transition:left .4s}
-#hopper,#ghost{position:absolute;top:50%;font-size:2.4rem;z-index:10;transform:translate(-50%,-88%) scaleX(var(--dir,-1));transition:left .4s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));pointer-events:none}
+#hopper,#ghost{position:absolute;top:50%;font-size:4.2rem;line-height:1.1;z-index:10;transform:translate(-50%,-50%) scaleX(var(--dir,-1));transition:left .4s cubic-bezier(.175,.885,.32,1.275);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));pointer-events:none}
 #ghost{opacity:0;filter:grayscale(1);z-index:4;transition:left .15s,opacity .15s}#ghost.on{opacity:.45}
 #ghostLbl{position:absolute;top:-26px;transform:translateX(-50%);font-weight:800;font-size:12px;color:var(--amb);opacity:0;transition:left .15s,opacity .15s;white-space:nowrap;z-index:12}
-#hopper.hop{animation:hop .4s ease-out}@keyframes hop{50%{transform:translate(-50%,-170%) scaleX(var(--dir,-1)) scale(1.18)}}
-#hopper.spawn{animation:spawn .5s cubic-bezier(.2,1.6,.4,1)}@keyframes spawn{from{transform:translate(-50%,-300%) scaleX(var(--dir,-1)) scale(.2);opacity:0}}
-#hopper.sleepy{animation:sleepy 1.2s ease-in-out infinite}@keyframes sleepy{50%{transform:translate(-50%,-80%) scaleX(var(--dir,-1)) scale(1.05,.95)}}
-#say{position:absolute;top:-4px;z-index:14;transform:translate(-50%,-100%);background:#fff;color:#0a1230;font-weight:800;font-size:.72rem;padding:4px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:left .4s,opacity .2s}
-#say.on{opacity:1}#say::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-bottom:0;border-top-color:#fff}
+#hopper.hop{animation:hop .4s ease-out}@keyframes hop{50%{transform:translate(-50%,-112%) scaleX(var(--dir,-1)) scale(1.12)}}
+#hopper.spawn{animation:spawn .5s cubic-bezier(.2,1.6,.4,1)}@keyframes spawn{from{transform:translate(-50%,-260%) scaleX(var(--dir,-1)) scale(.2);opacity:0}}
+#hopper.sleepy{animation:sleepy 1.2s ease-in-out infinite}@keyframes sleepy{50%{transform:translate(-50%,-46%) scaleX(var(--dir,-1)) scale(1.05,.95)}}
+#say{position:absolute;top:14px;z-index:14;background:#fff;color:#0a1230;font-weight:800;font-size:.72rem;padding:4px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:left .4s,opacity .2s}
+#say.on{opacity:1}#say.R{transform:translateX(52px)}#say.L{transform:translateX(calc(-100% - 52px))}
+#say::after{content:"";position:absolute;top:50%;transform:translateY(-50%);border:5px solid transparent}
+#say.R::after{left:-5px;border-left:0;border-right-color:#fff}#say.L::after{right:-5px;border-right:0;border-left-color:#fff}
 #hint{position:absolute;top:0;left:0;right:0;text-align:center;color:var(--sub);font-size:11px;font-weight:600}
 .arc{position:absolute;top:-38px;height:38px;border:3px solid;border-bottom:0;border-radius:999px 999px 0 0/100% 100% 0 0;pointer-events:none;z-index:3;animation:arc 1s ease-out forwards}
 .arc.pos{border-color:var(--ok)}.arc.neg{border-color:var(--bad)}
@@ -142,7 +144,8 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
 .new-best{color:var(--amb);font-weight:800;animation:pt 1s ease-in-out infinite alternate}@keyframes pt{to{transform:scale(1.1)}}
 .toast{position:absolute;left:50%;bottom:64px;z-index:1100;transform:translate(-50%,160%);transition:transform .4s cubic-bezier(.3,1.4,.5,1);background:rgba(10,18,48,.95);color:#f4f7ff;border:1px solid var(--bd);padding:10px 16px;border-radius:12px;font-size:.8rem;max-width:90%;text-align:center}
 .toast.show{transform:translate(-50%,0)}
-@media (max-height:640px){.stage{min-height:160px}.vec{height:62px}.vec b{font-size:1.45rem}.read .big{font-size:1.4rem}.hero-scene{height:74px}#hint{display:none}}
+@media (max-height:700px){.stage{min-height:196px}#line{height:76px;margin:70px 0 50px}.tick{height:18px}.tick.maj{height:38px}.tick.zero{height:54px}#hopper,#ghost{font-size:3.2rem}#say.R{transform:translateX(42px)}#say.L{transform:translateX(calc(-100% - 42px))}#hint{display:none}}
+@media (max-height:640px){.vec{height:62px}.vec b{font-size:1.45rem}.read .big{font-size:1.4rem}.hero-scene{height:74px}}
 @media (min-width:520px){.app{max-height:880px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -178,7 +181,7 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
       <li><span>🏠</span><span><b>Reach the home</b> by hopping Puppo along the number line.</span></li>
       <li><span>➕</span><span><b>Plus jumps go right</b>, <b>minus jumps go left</b>. Land exactly on home!</span></li>
       <li><span>⚡</span><span>Fewer jumps = more points. A streak gives bonus points, and each home adds <b>+3s</b>.</span></li>
-      <li><span>👆</span><span>Hold a button to peek where Puppo will land. Stuck? Use 💡 Hint.</span></li>
+      <li><span>💡</span><span>Stuck? Tap <b>Hint</b> to see the best first jump.</span></li>
     </ul></div>
     <div id="fbst" class="fb-st">Connecting…</div>
   </section>
@@ -197,7 +200,7 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
       <div class="mini" style="border-color:var(--ok)"><div class="lbl" style="color:var(--ok)">HOME AT</div><div class="big" id="tgt" style="color:var(--ok)">0</div></div>
     </div>
     <div class="stage">
-      <div id="hint">Tap the line for the best jump · hold a button to peek</div>
+      <div id="hint">Tap the number line to highlight the best jump</div>
       <div id="line" aria-label="Number line from minus 20 to 20">
         <div id="ticks"></div><div id="zone"></div>
         <div id="pin"><span id="pinNum">0</span></div><div id="home">🏠</div>
@@ -382,7 +385,6 @@ function btn(i, isNew) {
   b.setAttribute('aria-label', 'Jump ' + (v > 0 ? 'plus ' : 'minus ') + Math.abs(v) + (v > 0 ? ', right' : ', left'));
   b.innerHTML = '<b>' + (v > 0 ? '+' : '') + v + '</b><small>' + (v > 0 ? '▶ right' : '◀ left') + '</small><i>' + (i + 1) + '</i>';
   b.addEventListener('click', () => jump(i));
-  b.addEventListener('pointerenter', () => preview(v)); b.addEventListener('focus', () => preview(v)); b.addEventListener('pointerleave', hidePreview); b.addEventListener('blur', hidePreview);
   return b;
 }
 function newRound(first) {
@@ -398,7 +400,7 @@ function newRound(first) {
 }
 
 /* ---------- Drawing ---------- */
-function say(txt, ms) { const s = $('say'); s.textContent = txt; s.style.left = pct(S.cur) + '%'; s.classList.add('on'); clearTimeout(say.h); say.h = setTimeout(() => s.classList.remove('on'), ms || 1200); }
+function say(txt, ms) { const s = $('say'); s.textContent = txt; s.style.left = pct(S.cur) + '%'; s.classList.toggle('L', pct(S.cur) > 50); s.classList.toggle('R', pct(S.cur) <= 50); s.classList.add('on'); clearTimeout(say.h); say.h = setTimeout(() => s.classList.remove('on'), ms || 1200); }
 function setHopperMood() { $('hopper').classList.toggle('sleepy', S.phase === 'play' && S.time <= 15); }
 function viz() {
   const d = Math.abs(S.target - S.cur);
