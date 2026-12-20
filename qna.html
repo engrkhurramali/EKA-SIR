@@ -6,52 +6,333 @@
     <meta name="theme-color" content="#0f0f1a">
     <title>Q&A - EKA SIR</title>
     <style>
-        :root { --bg: #0f0f1a; --card: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.12); --text: #e6e6f0; --text-muted: #8a8a9a; --accent: #6c5ce7; --success: #00b894; --danger: #ff7675; --warning: #fdcb6e; --radius: 10px; --font: system-ui, sans-serif; }
+        :root {
+            --bg: #0f0f1a;
+            --bg-grad: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            --card: rgba(255,255,255,0.05);
+            --card-hover: rgba(255,255,255,0.08);
+            --border: rgba(255,255,255,0.1);
+            --text: #e6e6f0;
+            --text-muted: #94a3b8;
+            --accent: #6c5ce7;
+            --accent-glow: rgba(108, 92, 231, 0.3);
+            --success: #00b894;
+            --danger: #ff7675;
+            --warning: #fdcb6e;
+            --radius: 16px;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; padding: 0.6rem; gap: 0.5rem; overflow: hidden; }
 
-        header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
-        .back { color: var(--text); text-decoration: none; font-size: 1.2rem; }
-        h1 { font-size: 1rem; font-weight: 600; }
-        .admin-toggle { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
-        .admin-toggle.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+        body {
+            font-family: var(--font);
+            background: var(--bg-grad);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+        }
 
-        .ask-box, .search-box { display: flex; gap: 0.4rem; }
-        .ask-box input, .ask-box textarea, .search-box input { flex: 1; padding: 0.5rem; border-radius: var(--radius); background: var(--card); color: var(--text); border: 1px solid var(--border); font-family: var(--font); font-size: 0.9rem; }
-        .ask-box textarea { resize: none; min-height: 40px; }
-        .btn { padding: 0.5rem 0.8rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-danger { background: var(--danger); }
-        .btn-warning { background: var(--warning); color: #000; }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.2rem;
+            background: rgba(15, 15, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
 
-        .qa-list { flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 0.4rem; }
-        .qa-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem; position: relative; }
-        .qa-card.hidden-question { opacity: 0.4; border-style: dashed; border-color: var(--warning); }
-        .qa-card.auto-flagged { border-color: var(--danger); border-width: 2px; }
+        .back {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.4rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
 
-        .qa-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
-        .qa-id { font-size: 0.7rem; color: var(--accent); background: rgba(108,92,231,0.15); padding: 2px 5px; border-radius: 4px; }
-        .qa-user { font-size: 0.8rem; color: var(--text-muted); }
+        h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent); }
+
+        .admin-toggle {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        .admin-toggle.active { background: var(--danger); color: #fff; border-color: var(--danger); box-shadow: 0 0 15px rgba(255, 118, 117, 0.3); }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 1rem 0;
+            gap: 1rem;
+            overflow: hidden;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            padding: 2px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            margin-bottom: 0.2rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            background: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-container input:focus { border-color: var(--accent); }
+        .search-container i { position: absolute; left: 1rem; color: var(--text-muted); font-size: 0.9rem; }
+
+        .qa-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            padding-bottom: 5rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .qa-list::-webkit-scrollbar { width: 4px; }
+        .qa-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .qa-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            position: relative;
+            transition: transform 0.2s, background 0.2s;
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .qa-card:hover { background: var(--card-hover); }
+        .qa-card.hidden-question { opacity: 0.5; border-style: dashed; border-color: var(--warning); }
+        .qa-card.auto-flagged { border-color: var(--danger); border-width: 1.5px; }
+
+        .qa-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem; }
+
+        .user-info { display: flex; align-items: center; gap: 0.6rem; }
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .user-meta { display: flex; flex-direction: column; }
+        .qa-user { font-size: 0.85rem; font-weight: 700; color: var(--text); }
         .qa-time { font-size: 0.7rem; color: var(--text-muted); }
-        .qa-q { font-weight: 500; margin: 0.3rem 0; font-size: 0.95rem; line-height: 1.3; }
-        .qa-a { background: rgba(0,184,148,0.12); border-left: 3px solid var(--success); padding: 0.5rem; margin-top: 0.4rem; border-radius: 0 6px 6px 0; font-size: 0.9rem; }
-        .qa-a-label { font-size: 0.7rem; color: var(--success); font-weight: 600; margin-bottom: 0.2rem; }
 
-        .qa-actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; }
-        .vote { background: rgba(255,255,255,0.08); border: none; color: var(--text-muted); padding: 0.2rem 0.5rem; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
-        .vote.active-like { color: var(--success); background: rgba(0,184,148,0.2); }
-        .vote.active-dislike { color: var(--danger); background: rgba(255,118,117,0.2); }
-        .hide-toggle { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--warning); margin-left: auto; cursor: pointer; }
-        .hide-toggle input { accent-color: var(--warning); transform: scale(0.9); cursor: pointer; }
-        .flag-badge { font-size: 0.65rem; background: var(--danger); color: white; padding: 2px 5px; border-radius: 3px; margin-left: 0.3rem; }
+        .qa-id { font-size: 0.65rem; color: var(--accent); font-weight: 800; opacity: 0.7; }
 
-        .admin-reply-box { display: none; margin-top: 0.4rem; }
-        .admin-reply-box textarea { width: 100%; padding: 0.4rem; background: rgba(0,0,0,0.2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; resize: vertical; min-height: 45px; font-size: 0.9rem; margin-bottom: 0.3rem; }
-        .mini-btn { padding: 0.2rem 0.5rem; font-size: 0.75rem; }
+        .qa-q { font-size: 1rem; line-height: 1.5; margin: 0.5rem 0; word-wrap: break-word; color: #fff; }
 
-        .loading, .empty { text-align: center; padding: 1.2rem; color: var(--text-muted); font-size: 0.85rem; }
-        .error { text-align: center; padding: 1rem; color: var(--danger); background: rgba(255,118,117,0.1); border-radius: var(--radius); margin-top: 0.5rem; }
-        .hidden-notice { font-size: 0.75rem; color: var(--warning); font-style: italic; margin-top: 0.3rem; }
+        .qa-a {
+            background: rgba(0, 184, 148, 0.08);
+            border: 1px solid rgba(0, 184, 148, 0.2);
+            padding: 0.8rem;
+            margin-top: 0.8rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            position: relative;
+        }
+        .qa-a-label { font-size: 0.7rem; color: var(--success); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 4px; }
+
+        .qa-actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+
+        .action-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.4rem 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn.like.active { color: var(--success); border-color: var(--success); background: rgba(0,184,148,0.1); }
+        .action-btn.dislike.active { color: var(--danger); border-color: var(--danger); background: rgba(255,118,117,0.1); }
+
+        .admin-controls { margin-left: auto; display: flex; gap: 0.4rem; }
+        .mini-btn { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.9rem; }
+
+        .floating-ask {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            left: 1.5rem;
+            display: flex;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .ask-trigger {
+            background: var(--accent);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 800;
+            box-shadow: 0 8px 25px var(--accent-glow);
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            max-width: 200px;
+        }
+        .ask-trigger:active { transform: translateY(2px); }
+
+        /* Modal Overlays */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1.5rem;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #1a1a2e;
+            width: 100%;
+            max-width: 400px;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+        .modal-header h2 { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+        .close-modal { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+
+        .input-group { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+        .input-group label { font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+        .input-group input, .input-group textarea {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .input-group textarea { min-height: 100px; resize: none; }
+        .input-group input:focus, .input-group textarea:focus { border-color: var(--accent); }
+
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .status-unanswered { background: rgba(253, 203, 110, 0.15); color: var(--warning); }
+        .status-answered { background: rgba(0, 184, 148, 0.15); color: var(--success); }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+            gap: 1rem;
+        }
+        .empty-state i { font-size: 3rem; opacity: 0.3; }
+
+        /* Admin Reply Box */
+        .reply-box { margin-top: 1rem; display: none; flex-direction: column; gap: 0.5rem; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 12px; }
+        .reply-box textarea { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; color: white; resize: vertical; min-height: 60px; font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -61,27 +342,66 @@
     <button class="admin-toggle" id="admin-btn">🔑 Admin</button>
 </header>
 
-<form id="ask-form" class="ask-box">
-    <textarea id="q-username" placeholder="Name" maxlength="20" required style="flex:0.3"></textarea>
-    <textarea id="q-text" placeholder="Ask a question..." required></textarea>
-    <button type="submit" class="btn" id="submit-btn">📤</button>
-</form>
+<div class="container">
+    <div class="tabs">
+        <button class="tab active" data-tab="all">All Questions</button>
+        <button class="tab" data-tab="mine">My Questions</button>
+    </div>
 
-<div class="search-box">
-    <input type="text" id="search-input" placeholder="🔍 Search questions...">
+    <div class="search-container">
+        <i>🔍</i>
+        <input type="text" id="search-input" placeholder="Search questions or users...">
+    </div>
+
+    <div class="qa-list" id="qa-container">
+        <div class="loading">Connecting to EKA SIR Database...</div>
+    </div>
 </div>
 
-<div class="qa-list" id="qa-container">
-    <div class="loading">Connecting to EKA SIR Database...</div>
+<div class="floating-ask">
+    <button class="ask-trigger" id="open-ask-modal">
+        <span>+</span> Ask Question
+    </button>
 </div>
 
-<div id="admin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:10;">
-    <div style="background:#1a1a24;padding:1.2rem;border-radius:var(--radius);width:85%;max-width:300px;border:1px solid var(--border)">
-        <h3 style="margin-bottom:0.8rem">🔐 Admin PIN</h3>
-        <input type="password" id="admin-pin" placeholder="Enter PIN" style="width:100%;padding:0.5rem;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;margin-bottom:0.8rem">
-        <div style="display:flex;gap:0.5rem">
+<!-- Ask Modal -->
+<div class="modal" id="ask-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>New Question</h2>
+            <button class="close-modal" id="close-ask-modal">&times;</button>
+        </div>
+        <form id="ask-form">
+            <div class="input-group">
+                <label>Your Name</label>
+                <input type="text" id="q-username" placeholder="Enter your name" maxlength="20" required>
+            </div>
+            <div class="input-group">
+                <label>Your Question</label>
+                <textarea id="q-text" placeholder="What would you like to ask?" required></textarea>
+            </div>
+            <button type="submit" class="btn" id="submit-btn" style="width:100%; padding: 1rem; margin-top: 0.5rem;">
+                <span id="btn-text">Post Question</span>
+                <div class="loading-spinner" id="btn-loader"></div>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Admin PIN Modal -->
+<div class="modal" id="admin-modal">
+    <div class="modal-content" style="max-width: 320px;">
+        <div class="modal-header">
+            <h2>Admin Access</h2>
+            <button class="close-modal" id="close-admin-modal">&times;</button>
+        </div>
+        <div class="input-group">
+            <label>Security PIN</label>
+            <input type="password" id="admin-pin" placeholder="••••">
+        </div>
+        <div style="display:flex; gap:0.8rem; margin-top: 0.5rem;">
             <button class="btn" id="pin-confirm" style="flex:1">Login</button>
-            <button class="btn" id="pin-cancel" style="flex:1;background:var(--card);border:1px solid var(--border)">Cancel</button>
+            <button class="btn" id="pin-cancel" style="flex:1; background:var(--card); border: 1px solid var(--border)">Cancel</button>
         </div>
     </div>
 </div>
@@ -90,16 +410,16 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",
-authDomain: "eka-sir.firebaseapp.com",
-databaseURL: "https://eka-sir-default-rtdb.firebaseio.com",
-projectId: "eka-sir",
-storageBucket: "eka-sir.firebasestorage.app",
-messagingSenderId: "1022804634776",
-appId: "1:1022804634776:web:4c547efa80d625885734ed",
-measurementId: "G-5P543VP1EZ"
-};
+    const firebaseConfig = {
+        apiKey: "AIzaSyAEcPKE7n33wNUGxYpyqm5UWFjwXTT_x_c",
+        authDomain: "eka-sir.firebaseapp.com",
+        databaseURL: "https://eka-sir-default-rtdb.firebaseio.com",
+        projectId: "eka-sir",
+        storageBucket: "eka-sir.firebasestorage.app",
+        messagingSenderId: "1022804634776",
+        appId: "1:1022804634776:web:4c547efa80d625885734ed",
+        measurementId: "G-5P543VP1EZ"
+    };
 
     let db;
     try {
@@ -110,6 +430,7 @@ measurementId: "G-5P543VP1EZ"
     }
 
     let isAdmin = false;
+    let activeTab = 'all';
     let qaData = [];
     let votes = JSON.parse(localStorage.getItem('eka_qna_votes') || '{}');
     let myQuestions = JSON.parse(localStorage.getItem('eka_my_questions') || '[]');
@@ -125,6 +446,7 @@ measurementId: "G-5P543VP1EZ"
     const qaContainer = document.getElementById('qa-container');
     const adminBtn = document.getElementById('admin-btn');
     const adminModal = document.getElementById('admin-modal');
+    const askModal = document.getElementById('ask-modal');
 
     document.addEventListener('DOMContentLoaded', () => {
         if(!db) {
@@ -132,35 +454,65 @@ measurementId: "G-5P543VP1EZ"
             return;
         }
 
+        const savedName = localStorage.getItem('eka_qna_name');
+        if(savedName) document.getElementById('q-username').value = savedName;
+
         startListener();
+
+        // UI Event Listeners
+        document.getElementById('open-ask-modal').onclick = () => askModal.classList.add('active');
+        document.getElementById('close-ask-modal').onclick = () => askModal.classList.remove('active');
+        document.getElementById('close-admin-modal').onclick = () => adminModal.classList.remove('active');
+
+        document.querySelectorAll('.tab').forEach(t => {
+            t.onclick = (e) => {
+                document.querySelectorAll('.tab').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                activeTab = e.target.dataset.tab;
+                renderList();
+            };
+        });
 
         document.getElementById('ask-form').onsubmit = handleSubmit;
         document.getElementById('search-input').oninput = debounce(renderList, 300);
-        adminBtn.onclick = () => isAdmin ? toggleAdmin(false) : adminModal.style.display = 'flex';
+
+        adminBtn.onclick = () => isAdmin ? toggleAdmin(false) : adminModal.classList.add('active');
+
         document.getElementById('pin-confirm').onclick = () => {
             if(document.getElementById('admin-pin').value === 'ekasir09') toggleAdmin(true);
             else alert('Wrong PIN');
-            adminModal.style.display = 'none';
+            adminModal.classList.remove('active');
         };
-        document.getElementById('pin-cancel').onclick = () => adminModal.style.display = 'none';
+        document.getElementById('pin-cancel').onclick = () => adminModal.classList.remove('active');
+
+        // Close modals on outside click
+        window.onclick = (e) => {
+            if (e.target === askModal) askModal.classList.remove('active');
+            if (e.target === adminModal) adminModal.classList.remove('active');
+        };
     });
 
     function toggleAdmin(state) {
         isAdmin = state;
         adminBtn.classList.toggle('active', state);
         adminBtn.textContent = state ? '🔓 Admin ON' : '🔑 Admin';
-        renderList(); // Re-render to show/hide hidden questions
+        renderList();
     }
 
     async function handleSubmit(e) {
         e.preventDefault();
-        const btn = document.getElementById('submit-btn');
-        btn.disabled = true; btn.textContent = '⏳';
+        const btnText = document.getElementById('btn-text');
+        const btnLoader = document.getElementById('btn-loader');
+        const submitBtn = document.getElementById('submit-btn');
 
         const uname = document.getElementById('q-username').value.trim();
         const qtxt = document.getElementById('q-text').value.trim();
 
-        if(!uname || !qtxt) { btn.disabled=false; btn.textContent='📤'; return; }
+        if(!uname || !qtxt) return;
+
+        submitBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'block';
 
         const flagged = isExplicit(qtxt);
         const payload = {
@@ -175,52 +527,46 @@ measurementId: "G-5P543VP1EZ"
         };
 
         try {
-            if(db) {
-                const newRef = await push(ref(db, 'qna'), payload);
-                myQuestions.push(newRef.key);
-                localStorage.setItem('eka_my_questions', JSON.stringify(myQuestions));
-                document.getElementById('q-text').value = '';
-            }
+            const newRef = await push(ref(db, 'qna'), payload);
+            myQuestions.push(newRef.key);
+            localStorage.setItem('eka_my_questions', JSON.stringify(myQuestions));
+            localStorage.setItem('eka_qna_name', uname);
+
+            document.getElementById('q-text').value = '';
+            askModal.classList.remove('active');
         } catch(err) {
             console.error("Push Error:", err);
             alert('❌ Submit Failed: ' + err.message);
         } finally {
-            btn.disabled = false; btn.textContent = '📤';
+            submitBtn.disabled = false;
+            btnText.style.display = 'block';
+            btnLoader.style.display = 'none';
         }
     }
 
     function startListener() {
-        qaContainer.innerHTML = '<div class="loading">Loading Q&A...</div>';
-        const qnaRef = ref(db, 'qna');
-
-        onValue(qnaRef, (snapshot) => {
+        onValue(ref(db, 'qna'), (snapshot) => {
             qaData = [];
             if (snapshot.exists()) {
-                snapshot.forEach((childSnapshot) => {
-                    const data = childSnapshot.val();
-                    data.refKey = childSnapshot.key;
+                snapshot.forEach((child) => {
+                    const data = child.val();
+                    data.refKey = child.key;
                     qaData.push(data);
                 });
             }
-            // Sort by timestamp descending (newest first)
             qaData.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             renderList();
-        }, (error) => {
-            console.error("Listener Error:", error);
-            qaContainer.innerHTML = `<div class="error">❌ Failed to load: ${error.message}</div>`;
+        }, (err) => {
+            qaContainer.innerHTML = `<div class="error">❌ Database Error: ${err.message}</div>`;
         });
     }
 
     function renderList() {
         const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
 
-        // Filter based on admin status and search
         let filtered = qaData.filter(q => {
-            // If not admin, only show visible questions
-            if (!isAdmin && q.hidden === true) {
-                return false;
-            }
-            // Apply search filter
+            if (!isAdmin && q.hidden === true) return false;
+            if (activeTab === 'mine' && !myQuestions.includes(q.refKey)) return false;
             if (searchTerm) {
                 return q.question.toLowerCase().includes(searchTerm) ||
                        q.username.toLowerCase().includes(searchTerm);
@@ -229,54 +575,88 @@ measurementId: "G-5P543VP1EZ"
         });
 
         if(!filtered.length) {
-            qaContainer.innerHTML = isAdmin ?
-                '<div class="empty">No questions found.</div>' :
-                '<div class="empty">No questions yet. Be the first to ask!</div>';
+            qaContainer.innerHTML = `
+                <div class="empty-state">
+                    <i>❓</i>
+                    <p>${searchTerm ? 'No results found' : 'No questions here yet'}</p>
+                </div>`;
             return;
         }
 
         qaContainer.innerHTML = filtered.map(q => {
             const isHidden = q.hidden === true;
-            const cardClass = `qa-card ${isHidden ? 'hidden-question' : ''} ${q.autoFlagged ? 'auto-flagged' : ''}`;
-            const hideLabel = isHidden ? 'Hidden' : 'Visible';
             const isMine = myQuestions.includes(q.refKey);
             const canEditDelete = isAdmin || (isMine && !q.answered);
+            const avatarChar = (q.username || 'A').charAt(0);
 
             return `
-            <div class="${cardClass}" data-key="${q.refKey}">
+            <div class="qa-card ${isHidden ? 'hidden-question' : ''} ${q.autoFlagged ? 'auto-flagged' : ''}">
                 <div class="qa-header">
-                    <span class="qa-id">${q.id} ${q.autoFlagged ? '<span class="flag-badge">FLAGGED</span>' : ''}</span>
-                    <span class="qa-user">@${escapeHtml(q.username)} ${isMine ? '<small>(You)</small>' : ''}</span>
+                    <div class="user-info">
+                        <div class="avatar">${avatarChar}</div>
+                        <div class="user-meta">
+                            <span class="qa-user">${escapeHtml(q.username)} ${isMine ? '• (You)' : ''}</span>
+                            <span class="qa-time">${formatTime(q.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div style="text-align: right; display: flex; flex-direction: column; gap: 4px;">
+                        <span class="qa-id">${q.id}</span>
+                        <span class="status-badge ${q.answered ? 'status-answered' : 'status-unanswered'}">
+                            ${q.answered ? 'Answered' : 'Pending'}
+                        </span>
+                    </div>
                 </div>
-                <div class="qa-time">${new Date(q.timestamp).toLocaleString()}</div>
-                <div class="qa-q" id="q-text-${q.refKey}">${escapeHtml(q.question)}</div>
-                ${isHidden ? '<div class="hidden-notice">⚠️ This question is hidden from public view</div>' : ''}
-                ${q.answered ? `<div class="qa-a"><div class="qa-a-label">✅ Answered</div>${escapeHtml(q.answer)}</div>` : ''}
+
+                <div class="qa-q">${escapeHtml(q.question)}</div>
+
+                ${isHidden ? '<div class="hidden-notice">⚠️ This question is hidden for moderation.</div>' : ''}
+
+                ${q.answered ? `
+                    <div class="qa-a">
+                        <div class="qa-a-label">
+                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l2.578 2.576L12.736 3.97z"/></svg>
+                            Official Answer
+                        </div>
+                        ${escapeHtml(q.answer)}
+                    </div>
+                ` : ''}
+
                 <div class="qa-actions">
-                    <button class="vote ${votes[q.id]==='like'?'active-like':''}" onclick="window.vote('${q.id}','like')">👍 ${q.likes||0}</button>
-                    <button class="vote ${votes[q.id]==='dislike'?'active-dislike':''}" onclick="window.vote('${q.id}','dislike')">👎 ${q.dislikes||0}</button>
-                    ${isAdmin ? `
-                        <label class="hide-toggle">
-                            <input type="checkbox" ${!isHidden ? 'checked' : ''}
-                                onchange="window.toggleHide('${q.refKey}', this.checked)">
-                            ${hideLabel}
-                        </label>
-                    ` : ''}
-                    ${canEditDelete ? `
-                        <button class="btn mini-btn btn-warning" onclick="window.editQuestion('${q.refKey}')">✏️</button>
-                        <button class="btn mini-btn btn-danger" onclick="window.deleteQuestion('${q.refKey}')">🗑️</button>
-                    ` : ''}
-                    ${isAdmin ? `<button class="btn mini-btn" onclick="window.showReply('${q.refKey}')">💬 ${q.answered ? 'Edit Ans' : 'Reply'}</button>` : ''}
+                    <button class="action-btn like ${votes[q.id]==='like'?'active':''}" onclick="window.vote('${q.id}','like')">
+                        👍 ${q.likes||0}
+                    </button>
+                    <button class="action-btn dislike ${votes[q.id]==='dislike'?'active':''}" onclick="window.vote('${q.id}','dislike')">
+                        👎 ${q.dislikes||0}
+                    </button>
+
+                    <div class="admin-controls">
+                        ${isAdmin ? `
+                            <button class="action-btn mini-btn" title="Toggle Visibility" onclick="window.toggleHide('${q.refKey}', ${isHidden})">
+                                ${isHidden ? '👁️' : '🕶️'}
+                            </button>
+                            <button class="action-btn mini-btn" title="Reply" onclick="window.showReply('${q.refKey}')">
+                                💬
+                            </button>
+                        ` : ''}
+                        ${canEditDelete ? `
+                            <button class="action-btn mini-btn" title="Edit" onclick="window.editQuestion('${q.refKey}')">✏️</button>
+                            <button class="action-btn mini-btn" title="Delete" onclick="window.deleteQuestion('${q.refKey}')">🗑️</button>
+                        ` : ''}
+                    </div>
                 </div>
-                <div class="admin-reply-box" id="rep-${q.refKey}">
-                    <textarea placeholder="Type answer...">${q.answered ? q.answer : ''}</textarea>
-                    <button class="btn mini-btn" id="btn-ans-${q.refKey}" onclick="window.postAnswer('${q.refKey}')">${q.answered ? 'Update Answer' : 'Post Answer'}</button>
+
+                <div class="reply-box" id="rep-${q.refKey}">
+                    <textarea placeholder="Type your answer...">${q.answered ? q.answer : ''}</textarea>
+                    <button class="btn" style="padding: 0.5rem;" onclick="window.postAnswer('${q.refKey}')">
+                        ${q.answered ? 'Update Answer' : 'Post Answer'}
+                    </button>
                 </div>
-                <div class="admin-reply-box" id="edit-box-${q.refKey}">
+
+                <div class="reply-box" id="edit-${q.refKey}">
                     <textarea id="edit-text-${q.refKey}">${escapeHtml(q.question)}</textarea>
-                    <div style="display:flex; gap:5px;">
-                        <button class="btn mini-btn" style="flex:1" onclick="window.saveEdit('${q.refKey}')">Save</button>
-                        <button class="btn mini-btn" style="flex:1; background:var(--card)" onclick="window.cancelEdit('${q.refKey}')">Cancel</button>
+                    <div style="display:flex; gap:0.5rem">
+                        <button class="btn" style="flex:1; padding: 0.5rem;" onclick="window.saveEdit('${q.refKey}')">Save</button>
+                        <button class="btn" style="flex:1; padding: 0.5rem; background:var(--card)" onclick="window.cancelEdit('${q.refKey}')">Cancel</button>
                     </div>
                 </div>
             </div>`;
@@ -284,105 +664,80 @@ measurementId: "G-5P543VP1EZ"
     }
 
     window.editQuestion = key => {
-        document.getElementById(`edit-box-${key}`).style.display = 'block';
+        const box = document.getElementById(`edit-${key}`);
+        if(box) box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
     };
 
     window.cancelEdit = key => {
-        document.getElementById(`edit-box-${key}`).style.display = 'none';
+        const box = document.getElementById(`edit-${key}`);
+        if(box) box.style.display = 'none';
     };
 
     window.saveEdit = async key => {
         const txt = document.getElementById(`edit-text-${key}`).value.trim();
         if(!txt) return;
         try {
-            if(db) {
-                await update(ref(db, `qna/${key}`), { question: txt });
-            }
+            await update(ref(db, `qna/${key}`), { question: txt });
+            window.cancelEdit(key);
         } catch(e) { alert('Save failed'); }
     };
 
     window.deleteQuestion = async key => {
-        if(!confirm('Delete this question?')) return;
+        if(!confirm('Delete this question permanently?')) return;
         try {
-            if(db) {
-                await remove(ref(db, `qna/${key}`));
-            }
+            await remove(ref(db, `qna/${key}`));
         } catch(e) { alert('Delete failed'); }
     };
 
-    window.toggleHide = async (key, shouldBeVisible) => {
+    window.toggleHide = async (key, currentlyHidden) => {
         try {
-            const isHidden = !shouldBeVisible;
-            if(db) {
-                await update(ref(db, `qna/${key}`), { hidden: isHidden });
-                // The listener will auto-update the UI
-            }
-        } catch(err) {
-            console.error("Toggle hide error:", err);
-            alert('Failed to update visibility');
-        }
+            await update(ref(db, `qna/${key}`), { hidden: !currentlyHidden });
+        } catch(err) { alert('Visibility update failed'); }
     };
 
     window.showReply = key => {
-        const replyBox = document.getElementById(`rep-${key}`);
-        if(replyBox) {
-            const isVisible = replyBox.style.display === 'block';
-            replyBox.style.display = isVisible ? 'none' : 'block';
-        }
+        const box = document.getElementById(`rep-${key}`);
+        if(box) box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
     };
 
     window.postAnswer = async key => {
-        const replyBox = document.getElementById(`rep-${key}`);
-        const textarea = replyBox ? replyBox.querySelector('textarea') : null;
-        const btn = document.getElementById(`btn-ans-${key}`);
-
-        if(!textarea) return;
-        const txt = textarea.value.trim();
-        if(!txt) { alert('Please enter an answer'); return; }
-
+        const box = document.getElementById(`rep-${key}`);
+        const txt = box.querySelector('textarea').value.trim();
+        if(!txt) return;
         try {
-            if(db) {
-                if(btn) { btn.disabled = true; btn.textContent = '⏳...'; }
-
-                await update(ref(db, `qna/${key}`), {
-                    answer: txt,
-                    answered: true
-                });
-                if(replyBox) replyBox.style.display = 'none';
-            }
-        } catch(err) {
-            console.error("Post answer error:", err);
-            alert('❌ Failed to post answer: ' + err.message);
-        } finally {
-            if(btn) { btn.disabled = false; btn.textContent = 'Update Answer'; }
-        }
+            await update(ref(db, `qna/${key}`), { answer: txt, answered: true });
+            box.style.display = 'none';
+        } catch(err) { alert('Failed to post answer'); }
     };
 
     window.vote = async (id, type) => {
         if(votes[id] === type) return;
+        const item = qaData.find(q => q.id === id);
+        if(!item) return;
+
         votes[id] = type;
         localStorage.setItem('eka_qna_votes', JSON.stringify(votes));
 
-        const item = qaData.find(q => q.id === id);
-        if(db && item) {
-            const updates = {};
-            if (type === 'like') {
-                updates['likes'] = (item.likes || 0) + 1;
-            } else {
-                updates['dislikes'] = (item.dislikes || 0) + 1;
-            }
+        const updates = {};
+        if (type === 'like') updates['likes'] = (item.likes || 0) + 1;
+        else updates['dislikes'] = (item.dislikes || 0) + 1;
 
-            try {
-                await update(ref(db, `qna/${item.refKey}`), updates);
-            } catch(err) {
-                console.error("Vote error:", err);
-            }
-        }
-        renderList();
+        try {
+            await update(ref(db, `qna/${item.refKey}`), updates);
+        } catch(err) { console.error("Vote error:", err); }
     };
 
+    function formatTime(ts) {
+        if(!ts) return '';
+        const now = Date.now();
+        const diff = now - ts;
+        if(diff < 60000) return 'Just now';
+        if(diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+        if(diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+        return new Date(ts).toLocaleDateString();
+    }
+
     function escapeHtml(text) {
-        if(!text) return '';
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
