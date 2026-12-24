@@ -1,272 +1,255 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#0f0f1a">
-    <title>Pakistan Prayer Timings - EKA SIR</title>
-    <style>
-        :root {
-            --bg: #0f0f1a;
-            --card: rgba(255, 255, 255, 0.06);
-            --card-hover: rgba(255, 255, 255, 0.1);
-            --border: rgba(255, 255, 255, 0.12);
-            --text: #e6e6f0;
-            --text-muted: #8a8a9a;
-            --accent: #6c5ce7;
-            --active: #00b894;
-            --active-glow: rgba(0, 184, 148, 0.25);
-            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            --radius: 10px;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: var(--font);
-            background: var(--bg);
-            color: var(--text);
-            height: 100vh; height: 100dvh;
-            display: flex; flex-direction: column;
-            padding: 0.8rem; gap: 0.7rem;
-            overflow: hidden;
-        }
-
-        /* Header */
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
-        }
-        .back { color: var(--text); text-decoration: none; font-size: 1.3rem; line-height: 1; }
-        h1 { font-size: 1.05rem; font-weight: 600; text-align: center; }
-        #live-clock { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 65px; text-align: right; }
-
-        /* Location & Controls */
-        .location-tag { text-align: center; font-size: 0.82rem; color: var(--accent); font-weight: 500; margin-bottom: 0.2rem; }
-        .controls { display: grid; grid-template-columns: 1.8fr 1fr; gap: 0.5rem; }
-        select, input[type="date"] {
-            width: 100%; padding: 0.55rem 0.6rem; border-radius: var(--radius);
-            background: var(--card); color: var(--text); border: 1px solid var(--border);
-            font-size: 0.88rem; font-family: var(--font); appearance: none;
-        }
-        select { background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238a8a9a'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 16px; padding-right: 2rem; }
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
-
-        /* Timetable */
-        .timetable { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; overflow-y: auto; padding-right: 2px; }
-        .prayer-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0.6rem 0.75rem; border-radius: var(--radius);
-            background: var(--card); border: 1px solid var(--border);
-            transition: all 0.2s ease;
-        }
-        .prayer-row:hover { background: var(--card-hover); }
-        .prayer-row.active {
-            background: var(--active-glow); border-color: var(--active);
-            box-shadow: 0 0 0 1px var(--active); transform: scale(1.01);
-        }
-        .prayer-row.active.danger {
-            background: rgba(255, 118, 117, 0.25); border-color: #ff7675;
-            box-shadow: 0 0 0 1px #ff7675;
-        }
-        .prayer-row.zawal { opacity: 0.65; border-style: dashed; }
-        .name { font-weight: 500; font-size: 0.9rem; }
-        .time { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 0.88rem; }
-        .active .name { color: #fff; font-weight: 600; }
-        .active .time { color: #fff; }
-
-        .loading, .error { text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem; }
-        .error { color: #ff7675; }
-
-        /* Android WebView Safe Area */
-        @supports (padding-top: env(safe-area-inset-top)) {
-            body { padding-top: max(0.8rem, env(safe-area-inset-top)); padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1230">
+<title>Pakistan Prayer Timings - EKA SIR</title>
+<style>
+:root{--bg:#0a1230;--card:#16204a;--border:#2b3770;--text:#eef0ff;--muted:#a3abd6;--accent:#ffc94d;--on:#2fd6a0}
+[data-theme=emerald]{--bg:#06251f;--card:#0d392f;--border:#1d5a49;--text:#ecfff7;--muted:#98c4b4;--accent:#f2d06b;--on:#4ae3a8}
+[data-theme=light]{--bg:#eef3ff;--card:#fff;--border:#cfd8f2;--text:#17204a;--muted:#58628c;--accent:#4a47d5;--on:#087f5b}
+[data-theme=night]{--bg:#000;--card:#111;--border:#2c2c2c;--text:#f1f1f1;--muted:#999;--accent:#d9ad52;--on:#59c98f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);max-width:520px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))}
+header,.row,.themes,.set{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between}
+a{color:var(--text);text-decoration:none;font-size:1.4rem}
+h1{font-size:1.05rem}
+#clock{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.hero{text-align:center;margin:10px 0}
+.hero svg{width:100%;display:block}
+#next{color:var(--muted);font-size:.9rem}
+#count{font-size:2.3rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+select,input,button{font:inherit;font-size:.9rem;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px;min-width:0}
+[data-theme=light]{color-scheme:light}
+:root{color-scheme:dark}
+.themes{justify-content:center;margin:10px 0}
+.themes button{padding:5px 11px;border-radius:20px;font-size:.78rem}
+.themes .sel{border-color:var(--accent);color:var(--accent)}
+.prayer{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:7px}
+.prayer.active{border:2px solid var(--on)}
+.prayer.active.danger{border-color:#ff6b6b}
+.row{padding:11px 12px;cursor:pointer}
+.name{flex:1;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.bell{width:42px;padding:5px;opacity:.5}
+.bell.on{opacity:1;border-color:var(--on)}
+.set{display:none;flex-wrap:wrap;padding:0 12px 12px;font-size:.8rem;color:var(--muted)}
+.open .set{display:flex}
+.set input[type=number]{width:75px}
+#ring{display:none;position:fixed;inset:0;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
+#ring button{padding:14px 40px;background:var(--on);color:#000;font-weight:700}
+.note{text-align:center;color:var(--muted);font-size:.76rem;margin-top:8px}
+</style>
 </head>
 <body>
-    <header>
-        <a href="index.html" class="back">⬅</a>
-        <h1>Pakistan Prayer Timings</h1>
-        <div id="live-clock">--:--</div>
-    </header>
+<header><a href="index.html" aria-label="Back">⬅</a><h1>Pakistan Prayer Timings</h1><span id="clock">--:--</span></header>
 
-    <div id="location-tag" class="location-tag">📍 Select City</div>
+<section class="hero">
+  <svg viewBox="0 0 320 80" aria-hidden="true">
+    <path d="M14 70Q160-34 306 70" fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="6 6"/>
+    <path d="M0 71H320" stroke="var(--border)"/>
+    <circle id="sun" cx="14" cy="70" r="9" fill="var(--accent)"/>
+  </svg>
+  <div id="next">Loading…</div>
+  <div id="count">--:--:--</div>
+</section>
 
-    <div class="controls">
-        <select id="city-select"><option value="">Loading...</option></select>
-        <input type="date" id="date-picker">
-    </div>
+<div class="controls">
+  <select id="city" aria-label="City"></select>
+  <input type="date" id="date" aria-label="Date">
+</div>
+<div class="themes" id="themes"></div>
+<main id="list"></main>
+<p class="note">Tap a prayer to set its alarm. Alarms ring only while this page is open.</p>
 
-    <div class="timetable" id="timetable-container">
-        <div class="loading">Initializing...</div>
-    </div>
+<div id="ring" role="alertdialog"><h2 id="ringText"></h2><button id="stop">Stop alarm</button></div>
 
-    <script>
-        // 📍 Pakistan Cities Database
-        const pakistanCities = [
-            { name: "Karachi", lat: "24.8607", lng: "67.0111" }, { name: "Lahore", lat: "31.5204", lng: "74.3587" },
-            { name: "Faisalabad", lat: "31.4504", lng: "73.1350" }, { name: "Rawalpindi", lat: "33.5651", lng: "73.0169" },
-            { name: "Gujranwala", lat: "32.1877", lng: "74.1945" }, { name: "Peshawar", lat: "34.0151", lng: "71.5249" },
-            { name: "Multan", lat: "30.1575", lng: "71.5249" }, { name: "Hyderabad", lat: "25.3960", lng: "68.3578" },
-            { name: "Islamabad", lat: "33.6844", lng: "73.0479" }, { name: "Quetta", lat: "30.1798", lng: "66.9965" },
-            { name: "Bahawalpur", lat: "29.3544", lng: "71.6911" }, { name: "Sargodha", lat: "32.0836", lng: "72.6711" },
-            { name: "Sialkot", lat: "32.4945", lng: "74.5229" }, { name: "Sukkur", lat: "27.7244", lng: "68.8475" },
-            { name: "Jhang", lat: "31.2778", lng: "72.3289" }, { name: "Sheikhupura", lat: "31.7131", lng: "73.9783" },
-            { name: "Mardan", lat: "34.1989", lng: "72.0314" }, { name: "Gujrat", lat: "32.5742", lng: "74.0754" },
-            { name: "Larkana", lat: "27.5589", lng: "68.2120" }, { name: "Kasur", lat: "31.1179", lng: "74.4479" }
-        ];
+<script>
+const cities = 'Karachi,24.8607,67.0111;Lahore,31.5204,74.3587;Faisalabad,31.4504,73.1350;Rawalpindi,33.5651,73.0169;Gujranwala,32.1877,74.1945;Peshawar,34.0151,71.5249;Multan,30.1575,71.5249;Hyderabad,25.3960,68.3578;Islamabad,33.6844,73.0479;Quetta,30.1798,66.9965;Bahawalpur,29.3544,71.6911;Sargodha,32.0836,72.6711;Sialkot,32.4945,74.5229;Sukkur,27.7244,68.8475;Jhang,31.2778,72.3289;Sheikhupura,31.7131,73.9783;Mardan,34.1989,72.0314;Gujrat,32.5742,74.0754;Larkana,27.5589,68.2120;Kasur,31.1179,74.4479'
+  .split(';').map(s => { const [name, lat, lng] = s.split(','); return { name, lat, lng }; });
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-        // 🔧 Config
-        const METHOD = '1'; // University of Islamic Sciences, Karachi
-        let globalTimingsArray = [];
-        let isViewingToday = true;
+const alarms = load('pt_alarms', {});
+let fired = load('pt_fired', {});
+let shown = [], today = [], openId = null, audio, beeper, stopTimer, lastTry = 0;
 
-        // 🎛️ DOM
-        const citySelect = document.getElementById('city-select');
-        const datePicker = document.getElementById('date-picker');
-        const locationTag = document.getElementById('location-tag');
-        const timetable = document.getElementById('timetable-container');
-        const clockEl = document.getElementById('live-clock');
+const pad = n => String(n).padStart(2, '0');
+const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const hhmm = n => { n = (n + 1440) % 1440; return `${pad(Math.floor(n / 60))}:${pad(n % 60)}`; };
+const fmt = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`; };
+const city = () => cities[$('city').value];
+let day = isoToday();
 
-        // 🚀 Init
-        document.addEventListener('DOMContentLoaded', () => {
-            populateCities();
-            setDefaultDate();
-            bindEvents();
-            startLiveClock();
-            updateView();
-        });
+async function getTimes(date) {
+  const c = city(), key = `pt_${c.name}_${date}`, cached = load(key);
+  if (cached) return cached;
+  const [y, m, d] = date.split('-');
+  const url = `https://api.aladhan.com/v1/timings/${d}-${m}-${y}?latitude=${c.lat}&longitude=${c.lng}&method=1`;
+  const [h, s] = await Promise.all([1, 0].map(async school => {
+    const r = await fetch(`${url}&school=${school}`);
+    if (!r.ok) throw new Error('Network');
+    return (await r.json()).data.timings;
+  }));
+  const clean = t => t.slice(0, 5), dh = clean(h.Dhuhr);
+  const list = [
+    ['fajr', 'Fajr', h.Fajr], ['sunrise', 'Sunrise', h.Sunrise],
+    ['zawal', 'Zawal (Makrooh)', hhmm(mins(dh) - 10)], ['dhuhr', 'Dhuhr', dh],
+    ['asr_s', 'Asr (S)', s.Asr], ['asr_h', 'Asr (H)', h.Asr],
+    ['maghrib', 'Maghrib', h.Maghrib], ['isha', 'Isha', h.Isha]
+  ].map(([id, name, t]) => ({ id, name, time: clean(t) }));
+  save(key, list);
+  return list;
+}
 
-        function populateCities() {
-            citySelect.innerHTML = '';
-            pakistanCities.forEach((city, i) => {
-                const opt = document.createElement('option');
-                opt.value = i; opt.textContent = city.name;
-                citySelect.appendChild(opt);
-            });
-        }
+async function refresh() {
+  const name = city().name, date = $('date').value || isoToday();
+  const stale = () => name !== city().name || date !== ($('date').value || isoToday());
+  $('list').textContent = 'Fetching timings…';
+  today = [];
+  try {
+    const t = await getTimes(isoToday());
+    if (name !== city().name) return;
+    today = t;
+    const v = await getTimes(date);
+    if (stale()) return;
+    shown = v;
+    render();
+  } catch {
+    if (!stale()) $('list').textContent = '❌ Could not load timings. Check your internet and reopen.';
+  }
+}
 
-        function setDefaultDate() {
-            const today = new Date();
-            const fmt = d => String(d).padStart(2, '0');
-            datePicker.value = `${today.getFullYear()}-${fmt(today.getMonth()+1)}-${fmt(today.getDate())}`;
-        }
+const alarmTime = p => { const a = alarms[p.id]; return a.fixed || hhmm(mins(p.time) + (a.offset || 0)); };
 
-        function bindEvents() {
-            citySelect.addEventListener('change', updateView);
-            datePicker.addEventListener('change', (e) => {
-                isViewingToday = (e.target.value === datePicker.defaultValue);
-                updateView();
-            });
-        }
+// An alarm set for this very minute or just before it waits until tomorrow.
+function skipIfPassed(id) {
+  const p = today.find(x => x.id === id);
+  if (!p || !alarms[id]?.on) return;
+  const now = new Date(), late = now.getHours() * 60 + now.getMinutes() - mins(alarmTime(p));
+  if (late >= 0 && late < 5) fired[id] = isoToday() + alarmTime(p);
+  save('pt_fired', fired);
+}
 
-        function updateView() {
-            const city = pakistanCities[citySelect.value];
-            if (!city) return;
-            locationTag.textContent = `📍 ${city.name}, Pakistan`;
-            fetchPrayerTimes(datePicker.value, city.lat, city.lng);
-        }
+function render() {
+  $('list').innerHTML = '';
+  shown.forEach(p => {
+    const el = document.createElement('div'), z = p.id === 'zawal', a = alarms[p.id] || {};
+    el.className = 'prayer' + (openId === p.id ? ' open' : '');
+    el.dataset.id = p.id;
+    const time = z ? `${fmt(p.time)} - ${fmt(hhmm(mins(p.time) + 10))}` : fmt(p.time);
+    el.innerHTML = `<div class="row"><span class="name">${p.name}</span><span class="time">${time}</span>${z ? '' : `<button class="bell ${a.on ? 'on' : ''}" aria-label="${p.name} alarm" aria-pressed="${!!a.on}">${a.on ? '🔔' : '🔕'}</button>`}</div>` +
+      (z ? '' : `<div class="set"><label>Minutes (− before, + after) <input type="number" class="offset" min="-120" max="120" value="${a.offset || 0}"></label><label>or fixed time <input type="time" class="fixed" value="${a.fixed || ''}"></label><span>${a.on ? 'Rings at ' + fmt(alarmTime(p)) : 'Alarm off'}</span></div>`);
+    if (!z) {
+      el.querySelector('.row').onclick = e => {
+        if (e.target.closest('.bell')) {
+          alarms[p.id] = { ...a, on: !a.on };
+          save('pt_alarms', alarms); skipIfPassed(p.id);
+          openId = p.id;
+        } else openId = openId === p.id ? null : p.id;
+        render();
+      };
+      el.querySelector('.set').onchange = () => {
+        alarms[p.id] = { ...a, offset: Math.max(-120, Math.min(120, Math.round(+el.querySelector('.offset').value || 0))), fixed: el.querySelector('.fixed').value };
+        save('pt_alarms', alarms); skipIfPassed(p.id); render();
+      };
+    }
+    $('list').appendChild(el);
+  });
+  tick();
+}
 
-        function startLiveClock() {
-            setInterval(() => {
-                const now = new Date();
-                clockEl.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit' });
-                if (isViewingToday && globalTimingsArray.length) highlightCurrentPrayer();
-            }, 1000);
-        }
+function beep() {
+  navigator.vibrate?.([400, 200, 400]);
+  if (!audio) return;
+  [0, .3, .6].forEach(t => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.value = .25;
+    o.connect(g).connect(audio.destination);
+    o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .18);
+  });
+}
+function stopAlarm() { clearInterval(beeper); clearTimeout(stopTimer); $('ring').style.display = 'none'; }
+function ring(text) {
+  stopAlarm();
+  $('ringText').textContent = text; $('ring').style.display = 'flex';
+  beep(); beeper = setInterval(beep, 1500); stopTimer = setTimeout(stopAlarm, 60000);
+}
 
-        async function fetchPrayerTimes(dateStr, lat, lng) {
-            timetable.innerHTML = '<div class="loading">Fetching timings...</div>';
-            const [y, m, d] = dateStr.split('-');
-            const baseUrl = `https://api.aladhan.com/v1/timings/${d}-${m}-${y}?latitude=${lat}&longitude=${lng}&method=${METHOD}`;
-            
-            try {
-                // Fetch both Hanafi (1) and Shafi (0) timings in parallel
-                const [resH, resS] = await Promise.all([
-                    fetch(`${baseUrl}&school=1`),
-                    fetch(`${baseUrl}&school=0`)
-                ]);
+function tick() {
+  const now = new Date(), cur = now.getHours() * 60 + now.getMinutes(), secs = cur * 60 + now.getSeconds();
+  $('clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  if (isoToday() !== day) {
+    if ($('date').value === day) $('date').value = isoToday();
+    day = isoToday(); refresh(); return;
+  }
+  if (!today.length) {
+    if (Date.now() - lastTry > 30000 && $('list').textContent.startsWith('❌')) { lastTry = Date.now(); refresh(); }
+    return;
+  }
 
-                if (!resH.ok || !resS.ok) throw new Error('Network Error');
+  today.forEach(p => {
+    if (!alarms[p.id]?.on) return;
+    const at = alarmTime(p), late = cur - mins(at);
+    if (late >= 0 && late < 5 && fired[p.id] !== day + at) {
+      fired[p.id] = day + at; save('pt_fired', fired);
+      ring(`${p.name} alarm, ${fmt(at)}`);
+    }
+  });
 
-                const jsonH = await resH.json();
-                const jsonS = await resS.json();
+  const main = today.filter(p => p.id !== 'zawal');
+  const next = main.find(p => mins(p.time) * 60 > secs) || main[0];
+  const left = (mins(next.time) * 60 - secs + 86400) % 86400;
+  $('next').textContent = `${next.name} at ${fmt(next.time)}, in`;
+  $('count').textContent = [left / 3600, left % 3600 / 60, left % 60].map(n => pad(Math.floor(n))).join(':');
 
-                if (jsonH.code === 200 && jsonH.data && jsonS.code === 200 && jsonS.data) {
-                    processTimings(jsonH.data.timings, jsonS.data.timings.Asr);
-                } else {
-                    throw new Error('Invalid API response');
-                }
-            } catch (err) {
-                timetable.innerHTML = `<div class="error">❌ Failed to load. Check internet.</div>`;
-                console.error(err);
-            }
-        }
+  const rise = mins(today[1].time), set = mins(today[6].time);
+  const f = Math.max(0, Math.min(1, (cur - rise) / (set - rise)));
+  $('sun').setAttribute('cx', 14 + 292 * f);
+  $('sun').setAttribute('cy', 70 - 208 * f * (1 - f));
+  $('sun').style.opacity = cur >= rise && cur <= set ? 1 : .25;
 
-        function processTimings(t, asrShafi) {
-            // Zawal calculation (10 mins before Dhuhr)
-            const [dhH, dhM] = t.Dhuhr.split(':').map(Number);
-            const zawalDate = new Date(); zawalDate.setHours(dhH, dhM - 10, 0);
-            const zawalStr = `${String(zawalDate.getHours()).padStart(2,'0')}:${String(zawalDate.getMinutes()).padStart(2,'0')}`;
+  let active = [...today].reverse().find(p => mins(p.time) <= cur)?.id || 'isha';
+  if (active === 'sunrise' && cur > rise + 10) active = null;
+  document.querySelectorAll('.prayer').forEach(el => {
+    const on = $('date').value === day && el.dataset.id === active;
+    el.classList.toggle('active', on);
+    el.classList.toggle('danger', on && (active === 'sunrise' || active === 'zawal'));
+  });
+}
 
-            globalTimingsArray = [
-                { id: 'fajr', name: 'Fajr', time: t.Fajr, display: fmt12(t.Fajr) },
-                { id: 'sunrise', name: 'Sunrise', time: t.Sunrise, display: fmt12(t.Sunrise) },
-                { id: 'zawal', name: 'Zawal (Makrooh)', time: zawalStr, display: `${fmt12(zawalStr)} - ${fmt12(t.Dhuhr)}`, isZawal: true },
-                { id: 'dhuhr', name: 'Dhuhr', time: t.Dhuhr, display: fmt12(t.Dhuhr) },
-                { id: 'asr_s', name: 'Asr (S)', time: asrShafi, display: fmt12(asrShafi) },
-                { id: 'asr_h', name: 'Asr (H)', time: t.Asr, display: fmt12(t.Asr) },
-                { id: 'maghrib', name: 'Maghrib', time: t.Maghrib, display: fmt12(t.Maghrib) },
-                { id: 'isha', name: 'Isha', time: t.Isha, display: fmt12(t.Isha) }
-            ];
-            renderTimetable();
-            if(isViewingToday) highlightCurrentPrayer();
-        }
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  save('pt_theme', name);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  [...$('themes').children].forEach(b => b.classList.toggle('sel', b.dataset.t === name));
+}
 
-        function renderTimetable() {
-            timetable.innerHTML = '';
-            globalTimingsArray.forEach(item => {
-                const row = document.createElement('div');
-                row.className = `prayer-row ${item.isZawal ? 'zawal' : ''}`;
-                row.dataset.id = item.id;
-                row.innerHTML = `<span class="name">${item.name}</span><span class="time">${item.display}</span>`;
-                timetable.appendChild(row);
-            });
-        }
-
-        function highlightCurrentPrayer() {
-            const now = new Date();
-            const curMins = now.getHours() * 60 + now.getMinutes();
-            const boundaries = globalTimingsArray
-                .map(t => ({ id: t.id, mins: t.time.split(':').map(Number).reduce((a,b)=>a*60+b,0) }));
-            
-            let active = 'isha';
-            let activeMins = 0;
-            for (const b of boundaries) {
-                if (curMins >= b.mins) {
-                    active = b.id;
-                    activeMins = b.mins;
-                } else break;
-            }
-
-            // Sunrise 10-minute rule
-            if (active === 'sunrise' && curMins > activeMins + 10) active = null;
-
-            document.querySelectorAll('.prayer-row').forEach(row => {
-                const isCurrent = row.dataset.id === active;
-                row.classList.toggle('active', isCurrent);
-                if (row.dataset.id === 'sunrise' || row.dataset.id === 'zawal') {
-                    row.classList.toggle('danger', isCurrent);
-                }
-            });
-        }
-
-        function fmt12(t24) {
-            let [h, m] = t24.split(':').map(Number);
-            const ampm = h >= 12 ? 'PM' : 'AM';
-            h = h % 12 || 12;
-            return `${h}:${String(m).padStart(2,'0')} ${ampm}`;
-        }
-    </script>
+cities.forEach((c, i) => $('city').add(new Option(c.name, i)));
+$('city').value = Math.max(0, cities.findIndex(c => c.name === load('pt_city', 'Karachi')));
+$('date').value = day;
+[['navy', 'Navy'], ['emerald', 'Emerald'], ['light', 'Light'], ['night', 'Black']].forEach(([t, label]) => {
+  const b = document.createElement('button');
+  b.textContent = label; b.dataset.t = t; b.onclick = () => setTheme(t);
+  $('themes').appendChild(b);
+});
+setTheme(load('pt_theme', 'navy'));
+$('city').onchange = () => { save('pt_city', city().name); refresh(); };
+$('date').onchange = refresh;
+$('stop').onclick = stopAlarm;
+// Browsers only allow sound after the person has touched the page.
+document.addEventListener('click', () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!audio && Ctx) audio = new Ctx();
+  audio?.resume();
+});
+setInterval(tick, 1000);
+refresh();
+</script>
 </body>
 </html>
