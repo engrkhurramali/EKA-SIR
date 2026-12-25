@@ -82,8 +82,6 @@ header h1{font-size:1.1rem;font-weight:800;text-align:center;flex:1}
 .wt{min-width:64px;padding:12px 6px 10px;border:none;border-radius:14px 14px 8px 8px;background:linear-gradient(#ffe08a,#d99a1b);color:#3b2700;font-weight:900;box-shadow:0 5px 0 #8a5d0a;transform:rotateX(12deg)}
 .wt:active{transform:rotateX(12deg) translateY(4px);box-shadow:0 1px 0 #8a5d0a}
 .row2{display:flex;gap:8px;width:100%}
-#beam,.pan{transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
-#beam{transform-origin:160px 45px}
 .new{animation:land .35s}@keyframes land{from{transform:translateY(-35px);opacity:0}}
 #status{font-size:1.05rem;font-weight:800;min-height:28px;text-align:center}
 .float{position:fixed;font-weight:900;font-size:1.8rem;pointer-events:none;z-index:300;animation:up 1s ease-out forwards}
@@ -153,7 +151,7 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
       <div class="themes" id="themes"></div>
       <button class="btn p" onclick="start()">▶ START MEASURING</button>
       <button class="btn" onclick="showLeaderboard('top')">🏆 Leaderboard</button>
-      <div class="how">🎯 Pick a scale, tap weights to load the right pan, then press <b>Check</b>. Tap a weight on the pan to remove it. For the mystery box, level the beam and pick its mass.<br>✅ Correct +10 · ❌ Wrong −5 · 🔥 Streak 3+ earns bonus points.</div>
+      <div class="how">🎯 Pick a scale, tap weights to load the right pan, until the needle points to the centre. Tap a weight on the pan to remove it. For the mystery box, level the beam and pick its mass.<br>✅ Correct +10 · ❌ Wrong −5 · 🔥 Streak 3+ earns bonus points.</div>
     </div>
     <div class="card"><div class="lbl">💡 Thought of the day</div><div id="thought" class="how" style="text-align:center"></div></div>
     <button class="btn" onclick="location.href='index.html'">🏠 EKA SIR Home</button>
@@ -177,7 +175,7 @@ nav button{flex:1;padding:12px 0;background:none;border:none;color:var(--sub);fo
     <div id="combo"></div>
     <div class="rwrap"><div id="hintTip"></div><div id="ruler"></div></div>
     <div class="tray" id="tray"></div>
-    <div class="row2"><button class="btn" id="clear" type="button">↺ Clear</button><button class="btn ok" id="lock" type="button">⚖️ CHECK BALANCE</button></div>
+    <div class="row2"><button class="btn" id="clear" type="button">↺ Clear</button></div>
     <div class="row2" id="choices"></div>
     <div id="status"></div>
     <div class="lbl" style="text-align:center">Tap a weight on the pan to remove it</div>
@@ -321,15 +319,39 @@ const total=()=>placed.reduce((a,b)=>a+b,0);
 const fewest=v=>[...cfg.weights].reverse().reduce((n,w)=>{n+=Math.floor(v/w);v%=w;return n},0);
 const pan=(id,x)=>`<g class="pan" id="${id}"><path d="M${x} 45L${x-46} 135M${x} 45L${x+46} 135" stroke="var(--sub)" fill="none"/><path d="M${x-52} 135H${x+52}Q${x} 162 ${x-52} 135Z" fill="var(--ac)"/><g class="load"></g></g>`;
 function buildRuler(){
-  ruler.innerHTML=`<svg viewBox="0 0 320 200"><path d="M160 45L135 190H185Z" fill="var(--gold)"/><rect x="105" y="187" width="110" height="10" rx="5" fill="var(--gold)"/>${pan('pl',55)}${pan('pr',265)}<g id="beam"><rect x="52" y="41" width="216" height="8" rx="4" fill="var(--tx)"/></g><circle cx="160" cy="45" r="9" fill="var(--gold)"/></svg>`;
+  ruler.innerHTML=`<svg viewBox="0 0 320 200"><path d="M160 45L135 190H185Z" fill="var(--gold)"/><rect x="105" y="187" width="110" height="10" rx="5" fill="var(--gold)"/>${pan('pl',55)}${pan('pr',265)}<g id="beam"><rect x="52" y="41" width="216" height="8" rx="4" fill="var(--tx)"/></g><path d="M145 10Q160 3 175 10" fill="none" stroke="var(--sub)" stroke-width="3"/><path d="M160 1V11" stroke="var(--ok)" stroke-width="3"/><g id="needle"><path d="M157 45L160 8L163 45Z" fill="#ff4757"/></g><circle cx="160" cy="45" r="9" fill="var(--gold)"/></svg>`;
   $('tray').innerHTML=cfg.weights.map(w=>`<button type="button" class="wt" data-w="${w}">${w} g</button>`).join('');
   $('choices').innerHTML='';placed=[];
 }
-function tilt(show){
-  const d=show?total()-S.target:0,a=Math.max(-13,Math.min(13,d/(S.target||1)*40)),r=a*Math.PI/180,c=105*Math.cos(r)-105,y=105*Math.sin(r);
-  if(!$('beam'))return;
-  $('beam').style.transform=`rotate(${a}deg)`;
-  $('pl').style.transform=`translate(${-c}px,${-y}px)`;$('pr').style.transform=`translate(${c}px,${y}px)`;
+// Damped spring: the beam swings towards where the weights pull it, overshoots a little and settles.
+let ang=0,vel=0,goal=0,last=0;
+function tilt(){
+  const d=total()-S.target;
+  goal=d?Math.sign(d)*(2+14*Math.min(1,Math.abs(d)/(S.target||1))):0;
+}
+function swing(now){
+  const dt=Math.min(.033,(now-last)/1000||0);last=now;
+  vel+=((goal-ang)*55-vel*5)*dt;ang+=vel*dt;
+  if($('beam')){
+    const r=ang*Math.PI/180,c=105*Math.cos(r)-105,y=105*Math.sin(r),turn=`rotate(${ang} 160 45)`;
+    $('beam').setAttribute('transform',turn);$('needle').setAttribute('transform',`rotate(${ang*2} 160 45)`);
+    $('needle').firstChild.setAttribute('fill',Math.abs(ang)<.5&&goal===0?'#2fd6a0':'#ff4757');
+    $('pl').setAttribute('transform',`translate(${-c} ${-y})`);$('pr').setAttribute('transform',`translate(${c} ${y})`);
+  }
+  requestAnimationFrame(swing);
+}
+requestAnimationFrame(swing);
+
+function autoWin(){
+  if(!S.active||total()!==S.target)return;
+  const r=ruler.getBoundingClientRect();
+  submit({clientX:r.left+r.width/2,clientY:r.top+r.height/3},true);
+}
+// Loading past the target counts as one miss.
+function overload(e){
+  S.miss++;S.streak=0;S.score-=5;ui();beep(150,.25,'sawtooth');if(navigator.vibrate)navigator.vibrate(150);
+  $('status').textContent='❌ Too heavy! Remove some weight.';$('status').style.color='var(--bad)';
+  fx('−5','#ff4757',e);$('combo').textContent='';
 }
 function draw(fresh){
   const txt=(x,y,t,size=14)=>`<text x="${x}" y="${y}" font-size="${size}">${t}</text>`;
@@ -337,8 +359,8 @@ function draw(fresh){
   $('pr').querySelector('.load').innerHTML=placed.map((w,i)=>{const x=219+(i%4)*23,y=122-Math.floor(i/4)*14;
     return`<g data-i="${i}" class="${fresh&&i===placed.length-1?'new':''}"><rect x="${x}" y="${y}" width="22" height="13" rx="3" fill="#f5c451"/><text x="${x+11}" y="${y+7}" font-size="8" style="fill:#3b2700">${w}</text></g>`}).join('')
     +($('hint').checked?txt(265,178,cfg.mystery?(total()<S.target?'Too light':total()>S.target?'Too heavy':'Level!'):total()+' g'):'');
-  // Scales 1 to 3 hold the beam level until Check; the mystery box tilts as you go.
-  tilt(cfg.mystery);
+  tilt();
+  if(!cfg.mystery&&S.active&&total()===S.target)later(autoWin,900);
   if(cfg.mystery){
     const box=$('choices');
     if(total()!==S.target)box.innerHTML='';
@@ -375,7 +397,6 @@ function next(){
   t.textContent=cfg.mystery?'WEIGH THE BOX':'BALANCE: '+cfg.fmt(S.target)+(cfg.limit?' · max '+maxN+' weights':'');
   t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
   $('status').textContent='';$('choices').innerHTML='';placed=[];
-  $('lock').style.display=cfg.mystery?'none':'';
   ruler.classList.remove('enter','shake','flash');void ruler.offsetWidth;ruler.classList.add('enter');
   draw();
 }
@@ -391,12 +412,12 @@ function ui(){$('score').textContent=S.score;$('miss').textContent=S.miss;$('str
 $('tray').addEventListener('click',e=>{
   const b=e.target.closest('.wt');if(!b||!S.active)return;
   if(placed.length>=maxN){$('status').textContent='Weight limit reached. Tap a weight on the pan to remove it.';$('status').style.color='var(--gold)';return}
-  placed.push(+b.dataset.w);beep(420,.06,'triangle');draw(true);
+  const before=total();placed.push(+b.dataset.w);beep(420,.06,'triangle');$('status').textContent='';draw(true);
+  if(!cfg.mystery&&before<=S.target&&total()>S.target)overload(e);
 });
 ruler.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g||!S.active)return;placed.splice(+g.dataset.i,1);draw()});
 $('clear').addEventListener('click',()=>{if(S.active){placed=[];draw()}});
 $('hint').addEventListener('change',()=>{if(S.active)draw()});
-$('lock').addEventListener('click',e=>{if(!S.active)return;if(!placed.length){$('status').textContent='Add some weights first.';return}submit(e,total()===S.target)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&S.active)submit(e,+b.dataset.v===S.target)});
 
 function cheer(){
